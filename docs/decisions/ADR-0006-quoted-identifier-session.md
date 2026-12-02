@@ -1,6 +1,6 @@
 # ADR-0006 — Per-session QUOTED_IDENTIFIER checking
 
-- Status: accepted
+- Status: accepted; "WASM ABI and gate" superseded by [ADR-0008](ADR-0008-rust-consumers.md)
 - Date: 2026-11-16
 - Evidence: LocalDB 17.0.1000.7, compatibility levels 100–170,
   `oracle/data/probes/quoted-identifier.jsonl` and its `.qi-on.json` / `.qi-off.json` verdicts
