@@ -5,8 +5,7 @@
 //
 // Usage: node scripts/verdict-diff.mjs <base.json> <other.json>
 import { readFileSync } from 'node:fs';
-import { isMain, writeSummary } from './common.mjs';
-import { quotedIdentifier } from './oracle-replay.mjs';
+import { isMain, quotedIdentifier, writeSummary } from './common.mjs';
 
 export function diff(base, other) {
   if (base.meta.mode !== 'PARSEONLY' || other.meta.mode !== 'PARSEONLY')

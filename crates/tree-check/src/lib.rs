@@ -1,12 +1,10 @@
-//! T-SQL tree inspection and constraint rules shared by the CLI and WASM ABI.
+//! T-SQL tree inspection and constraint rules shared by the CLI and library consumers.
 
 mod constraints;
 pub mod edits;
 mod session;
 #[doc(hidden)]
 pub mod tree;
-#[cfg(any(target_arch = "wasm32", test))]
-mod wasm;
 
 use std::fmt::Write as _;
 use tree_sitter::{Parser, Tree};

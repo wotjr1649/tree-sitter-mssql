@@ -7,11 +7,11 @@ rust-version = "1.90"
 license = "MIT"
 publish = false
 
-[lib]
-crate-type = ["rlib", "cdylib"]
-
 [dependencies]
-# Exact: the checker must run the same runtime as the pinned CLI (0.27.2) and go-treesitter.
-tree-sitter = "=0.27.2"
+# Any 0.27 runtime, like the grammar crate's consumers; Cargo.lock keeps CI on the CLI pin's runtime (0.27.2).
+tree-sitter = "0.27"
 tree-sitter-mssql = { path = "../.." }
 serde_json = "1"
+
+[dev-dependencies]
+sha2 = "0.10"
