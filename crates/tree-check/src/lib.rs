@@ -1,11 +1,13 @@
 //! T-SQL tree inspection and constraint rules shared by the CLI and library consumers.
 
 mod constraints;
+mod dynamic_sql;
 pub mod edits;
 mod session;
 #[doc(hidden)]
 pub mod tree;
 
+pub use dynamic_sql::{DynamicSql, DynamicSqlKind, dynamic_sql};
 use std::fmt::Write as _;
 use tree_sitter::{Parser, Tree};
 

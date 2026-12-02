@@ -15,6 +15,35 @@ for incremental edits.
 
 Both bindings expose every query file — `HIGHLIGHTS_QUERY`, `INDENTS_QUERY`, `INJECTIONS_QUERY`, `LOCALS_QUERY`, `TAGS_QUERY` — so a consumer can load `queries/highlights.scm` without resolving the package's install path by hand. The Rust crate exports them as real `pub const` items (`tree_sitter_mssql::HIGHLIGHTS_QUERY`); the Node binding exposes them as properties of its default export (`SQL.HIGHLIGHTS_QUERY`, not a named import).
 
+## Dynamic SQL
+
+`queries/injections.scm` marks the string literals SQL Server runs as dynamic SQL for editors: the literal of
+`EXEC('...')`/`EXECUTE('...')`, each literal operand of `EXEC('...' + @v + '...')`, and the first argument of
+`sp_executesql`. An injection hands the raw literal range to the injected language. It does not unescape: the `N`
+prefix and the quotes stay, and `''` stays doubled. In review, parsing the raw literals instead of their unescaped
+text changed the result for 24 % of 841 real `EXEC` payloads and 31.6 % of 6,511 synthetic ones, so do not judge
+dynamic SQL through the injection ranges.
+
+To parse payloads, use the tree-check library:
+
+```toml
+[dependencies]
+tree-check = { git = "https://github.com/wotjr1649/tree-sitter-mssql", tag = "vX.Y.Z" }
+```
+
+`tree_check::dynamic_sql(&tree, source)` returns the payloads in document order. Each has its kind (`Exec`,
+`ExecConcat` or `SpExecuteSql`), the literal's byte range, the unescaped bytes (`text`) and an offset map:
+`offsets[i]` is the source byte of `text[i]` (the first quote of an escaped pair) and `offsets[text.len()]` is the
+closing quote. Parse `text` as T-SQL and map a node range `a..b` back with `offsets[a]..offsets[b]`. For nested
+dynamic SQL, call it again on the parsed payload and compose the maps (`outer.offsets[inner.offsets[i]]`). A
+concatenation gives one payload per literal operand; the variables between them are unknown, so an operand is
+often not a complete batch.
+
+SQL built in a variable is out of reach: in `DECLARE @sql nvarchar(max) = N'...'; EXEC(@sql);` or
+`EXEC sp_executesql @sql;` the executed text depends on data flow the tree does not follow. A regex estimate put
+variable-built SQL at about 57 % of the execution sites in First Responder Kit, Ola Hallengren's maintenance
+solution, sp_WhoIsActive, tSQLt and sql-server-samples.
+
 ## WRITETEXT BULK migration
 
 In v2.2.0, a data-less `WRITETEXT BULK` without `WITH LOG` could parse with `BULK` as the
