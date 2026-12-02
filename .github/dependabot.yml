@@ -30,8 +30,8 @@ updates:
         update-types:
           - major
 
-  # The checker's runtime stays at the CLI's version (0.27.2); it moves only in a
-  # deliberate change together with the CLI and go-treesitter. Security updates still apply.
+  # The checker's locked runtime stays at the CLI's version (0.27.2); it moves only in a
+  # deliberate change together with the CLI. Security updates still apply.
   - package-ecosystem: cargo
     directory: /crates/tree-check
     schedule:
@@ -94,8 +94,8 @@ updates:
       timezone: America/New_York
     open-pull-requests-limit: 2
     versioning-strategy: increase-if-necessary
-    # The generator CLI stays pinned (go-treesitter regenerates with the same
-    # version): no routine version bumps. Security updates and alerts still apply.
+    # The generator CLI stays pinned (it moves in its own PR with a full-CST
+    # comparison): no routine version bumps. Security updates and alerts still apply.
     ignore:
       - dependency-name: "tree-sitter-cli"
         update-types:

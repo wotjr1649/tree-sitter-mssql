@@ -37,7 +37,7 @@ cargo clippy --all-targets --manifest-path crates/tree-check/Cargo.toml -- -D wa
 cargo test --manifest-path crates/tree-check/Cargo.toml
 ```
 
-`test/corpus/` holds per-construct tree assertions and `test/fixtures/*.sql` are larger files that `crates/tree-check` checks through the tree-sitter API (root `has_error`, `ERROR`, `MISSING`, zero-width nodes, full coverage); [docs/development.md](../docs/development.md) has the details. CI (`Verify`) runs all of this, plus the Node binding tests (`npm test`), secret scanning, and workflow linting.
+`test/corpus/` holds per-construct tree assertions and `test/fixtures/*.sql` are larger files that `crates/tree-check` checks through the tree-sitter API (root `has_error`, `ERROR`, `MISSING`, zero-width nodes, full coverage); [docs/development.md](../docs/development.md) has the details. CI (`Verify`) runs all of this, plus the Rust tests with the SQL Server oracle replay on Linux, Windows and macOS, secret scanning, and workflow linting.
 
 ## Pull requests
 

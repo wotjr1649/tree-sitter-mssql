@@ -5,7 +5,7 @@ How to build and test the grammar. [.github/CONTRIBUTING.md](../.github/CONTRIBU
 ## Building
 
 ```sh
-npm install --ignore-scripts
+npm ci --ignore-scripts
 npm rebuild tree-sitter-cli
 npx tree-sitter generate --abi "$(cat ci/tree-sitter-abi.txt)" --js-runtime native
 cargo build
@@ -32,6 +32,7 @@ can directly adjoin their arguments. Compile `src/scanner.c` alongside `src/pars
 ```sh
 npx tree-sitter test
 cargo test
+cargo test --manifest-path crates/tree-check/Cargo.toml   # includes the SQL Server oracle replay
 ```
 
 On Windows without MSVC, put MinGW on PATH and install the GNU Rust toolchain with
@@ -85,7 +86,7 @@ node scripts/check-registries.mjs
 `oxlint` and `oxfmt` are devDependencies (configured in `.oxlintrc.json` and `.oxfmtrc.json`), so they run from this checkout's own `node_modules` rather than through a one-off `npx --package=...` call. Install them once, skipping the package's own `node-gyp-build` install script, which needs a C++ build toolchain that linting does not:
 
 ```sh
-npm install --ignore-scripts
+npm ci --ignore-scripts
 npm run lint
 npm run format:check
 ```
@@ -98,30 +99,11 @@ npm run format:check
 
 `node scripts/parser-cost.mjs` compares the generated parser with `test/parser-cost.json`: the size of `src/parser.c`, the state, symbol, token, field and production counts, and the field-map entries (all and inherited; inherited entries make field lookups costlier for consumers). Any difference fails `Verify`. After a grammar change, run it with `--update` in the same pull request. Growth above 5 % warns, and growth above 10 % is refused unless `--approve-budget` is passed and the pull request names the cells the growth adds (ADR-0002 §6).
 
-Full Verify runs report fixture throughput (bytes/ms) and `src/parser.c` size. The separate runtime cost gate
+The runtime cost gate
 (`node scripts/runtime-cost.mjs --tree-sitter node_modules/tree-sitter-cli/tree-sitter`) compares library size,
 parse time and peak RSS where available with the milestone in `test/runtime-cost.json`. It fails if a measured
 metric exceeds the milestone's limit, currently 1.5× the 2.1.1 baseline. A budget change needs a recorded
 decision and a new milestone (ADR-0002 §6).
-
-Use [Parse benchmark](../.github/workflows/parse-bench.yml) to compare Callgrind instruction counts across
-Git refs on Linux. Run it from Actions with the default refs (`v2.1.1 v2.2.0 HEAD`) or list your own in
-`bench_refs`, baseline first. The run reports changes without applying a budget by default. Specify a
-nonnegative decimal percentage in `bench_max_increase_pct` to fail when any comparison exceeds that
-increase for an input set and parse mode. Benchmark workflow and script changes also run on pull requests.
-
-To run locally from the repository root on Linux, install GCC, Node.js, curl and Valgrind with its development
-headers, and make the desired refs available to Git.
-
-```sh
-bash scripts/parse-bench.sh
-BENCH_REFS='v2.2.0 HEAD' BENCH_MAX_INCREASE_PCT=5 bash scripts/parse-bench.sh
-```
-
-The job summary compares each ref with the first. The `parse-instructions` artifact includes the raw profiles
-and tallies, `results.json`, the input hashes, resolved refs and build environment. Local runs save
-the same files under `build/parse-bench/run.*/artifacts/`.
-See the [benchmark method](benchmarks.md#ci-instruction-counts).
 
 The [Fuzz parser workflow](../.github/workflows/fuzz.yml) runs on relevant pull requests, weekly and on manual
 dispatch. It fuzzes the parser and scanner with `tree-sitter/fuzz-action` and the tree-check consumer APIs with

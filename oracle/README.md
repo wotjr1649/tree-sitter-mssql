@@ -60,22 +60,23 @@ The set has ScriptDOM observations at the same levels in both sessions.
 ## Checking the grammar
 
 ```sh
-export CARGO_TARGET_DIR=target
-cargo build --locked --manifest-path crates/tree-check/Cargo.toml --bin tree-check
-node scripts/oracle-replay.mjs --tree-check target/debug/tree-check
+cargo test --locked --manifest-path crates/tree-check/Cargo.toml --test oracle_replay -- --nocapture
 ```
 
-The replay sends `--quoted-identifier on|off` to `tree-check` for the session recorded in each verdict. Existing ON cases keep their IDs; OFF cases use `<id>@qi-off` in `expected.json` and `rejected-clean.json`. Missing session metadata means the historical ON default. ON and OFF acceptance are never merged. Every case set must have engine verdicts under both settings; missing ON or OFF coverage fails the replay. Edit histories compare the shared, session-independent grammar tree once.
+The replay is the Rust integration test [`crates/tree-check/tests/oracle_replay.rs`](../crates/tree-check/tests/oracle_replay.rs), so
+every `cargo test` of tree-check runs it. It judges each source under the session recorded in each verdict. Existing ON cases keep their IDs; OFF cases use `<id>@qi-off` in `expected.json` and `rejected-clean.json`. Missing session metadata means the historical ON default. ON and OFF acceptance are never merged. Every case set must have engine verdicts under both settings; missing ON or OFF coverage fails the replay. Edit histories compare the shared, session-independent grammar tree once.
 
-The replay judges every case with `tree-check` (through the tree-sitter API) and prints the agreement table. It replays the edit histories and compares the results with `expected.json`. Exit codes:
+The replay judges every case with the tree-check library (through the tree-sitter API) and prints the agreement table
+(shown with `--nocapture`, and written to the job summary in CI). It replays the edit histories and compares the
+results with `expected.json`. The test fails when:
 
-- **0:** the results equal the baseline.
-- **1:** The baseline differs, an engine-accepted case fails, or the rejected-clean ledger is
-  out of sync. Resolve the listed failures first. Use `--update` to record a verified baseline
-  change once the acceptance and classification checks pass.
-- **2:** the inputs are inconsistent, for example a hash mismatch or verdicts made from different cases.
+- the baseline differs, an engine-accepted case fails, or the rejected-clean ledger is out of sync. Resolve the
+  listed failures first. Run with `ORACLE_REPLAY_UPDATE=1` to record a verified baseline change once the
+  acceptance and classification checks pass;
+- the inputs are inconsistent, for example a hash mismatch or verdicts made from different cases.
 
-`--update` refuses to record any engine-accepted case with an error, including a newly added case. The replay also refuses a baseline with any accepted-and-error case.
+An update refuses to record any engine-accepted case with an error, including a newly added case. The replay also
+refuses a baseline with any accepted-and-error case. An update writes the case IDs in byte order.
 
 ## Producing verdicts
 
@@ -131,9 +132,7 @@ The `Oracle engine` workflow runs the self-test and every case on real engines i
 | SQL Server 2022 CU28 | 100–160 |
 | SQL Server 2025 CU11 | 100–170 |
 
-The workflow runs weekly, on manual dispatch, and on pull requests that change
-`oracle/runners/`, `oracle/data/kit/`, `oracle/data/probes/`, `oracle/data/verdicts/`,
-`scripts/verdict-diff.mjs` or the workflow file. It compares each run with the matching
+The workflow runs on manual dispatch only: run it after changing the runner, the cases or the verdicts. It compares each run with the matching
 committed LocalDB session using [verdict-diff.mjs](../scripts/verdict-diff.mjs) and uploads
 the verdicts. Engine differences are reported for classification. The verified matrix starts
 at SQL Server 2017.

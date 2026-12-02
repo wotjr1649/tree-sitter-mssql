@@ -7,7 +7,6 @@ in a fixture also gets a corpus test.
 The fixture gate requires clean tree-check verdicts with the default QUOTED_IDENTIFIER ON setting.
 It checks the root's `has_error` flag, `ERROR` and `MISSING` nodes, zero-width nodes on nonempty
 input, whether the root ends at the input byte length, and syntax constraints.
-The WASM parity check compares native and WASM reports under both settings, including rejections.
 
 From the repository root in Bash:
 
