@@ -261,6 +261,9 @@ fn check_syntax(tree: &Tree, source: &[u8]) -> Vec<Violation> {
             "query_specification" => {
                 select_into_scope(node, &mut out);
             }
+            "relation" | "apply_join" => {
+                query_legacy_call(node, source, &mut out);
+            }
             "set_operation" => {
                 nested_set_clauses(node, &context, &mut out);
             }

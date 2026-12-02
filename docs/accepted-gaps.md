@@ -2,9 +2,9 @@
 
 ## Current oracle status
 
-The replay covers 11,226 sources and 22,452 session/case pairs. All 16,052
+The replay covers 11,256 sources and 22,512 session/case pairs. All 16,080
 engine-accepted pairs pass tree-check. The [rejected-clean ledger](../oracle/data/rejected-clean.json)
-contains 445 pairs (190 ON, 255 OFF): context 111, environment 294, version 36 and runner 4.
+contains 449 pairs (192 ON, 257 OFF): context 115, environment 294, version 36 and runner 4.
 There are zero entries classified as `gap`. The #87 history records one incremental difference.
 
 The four runner entries cover two sources in both sessions. The PARSEONLY guard excludes one
@@ -111,6 +111,15 @@ Delimited type names follow the engine's resolution: `[char ]`, `[decimal ]` and
 with trailing spaces, `[character ]`, `[dec ]` and `[time ]` do not. VECTOR base-type names are not
 judged: `float64` and `int` give Msg 195 in the default configuration and depend on preview
 settings, like the `environment` entries of the rejected-clean ledger.
+
+### Resolved after 2.8.0
+
+The 2026-12-02 review of public T-SQL found these forms. The probes record them with their
+rejected neighbours on LocalDB 17.0.1000.7 at levels 100–170 in both sessions.
+
+| Form | Before | Now | Probes |
+| --- | --- | --- | --- |
+| `FROM ::fn_name(...)`, the pre-2005 call of a system table-valued function, in `FROM`, `JOIN` and `APPLY` | error tree | parses; `query-legacy-call` rejects a schema or delimited name, a column alias list, `FOR SYSTEM_TIME`, a table hint and `TABLESAMPLE` (Msg 102, 156, 319). A name that is not a system function (Msg 195) is `context` | `legacy-system-functions/*` |
 
 ### Remaining after the 2.8.0 review
 
