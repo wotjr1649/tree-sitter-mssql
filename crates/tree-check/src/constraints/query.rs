@@ -42,6 +42,43 @@ pub(super) fn query_offsets(node: Node, source: &[u8], out: &mut Vec<Violation>)
     }
 }
 
+// `FROM ::fn_trace_gettable(...)`, the pre-2005 call of a system table-valued function
+// (legacy-system-functions probes, LocalDB 17.0.1000.7, levels 100-170): the name is one
+// undelimited part, and the call takes a plain alias only. A schema or delimited name, a column
+// alias list, FOR SYSTEM_TIME, a table hint and TABLESAMPLE are Msg 102, 156 or 319. Whether the
+// name is a system function (Msg 195) needs the catalog.
+pub(super) fn query_legacy_call(node: Node, source: &[u8], out: &mut Vec<Violation>) {
+    if !has_child(node, "::") {
+        return;
+    }
+    let parts = named_children(node);
+    let name = parts
+        .iter()
+        .find(|n| n.kind() == "invocation")
+        .and_then(|n| n.syntax_named_child(0));
+    let plain_name = name.is_some_and(|n| {
+        n.syntax_named_child_count() == 1 && !matches!(source[n.start_byte()], b'[' | b'"')
+    });
+    let clause = parts.iter().any(|n| {
+        matches!(
+            n.kind(),
+            "list" | "for_system_time_clause" | "keyword_for" | "table_hint"
+        )
+    }) || node.syntax_next_named_sibling().is_some_and(|n| {
+        matches!(
+            n.kind(),
+            "table_hint" | "tablesample_clause" | "openjson_schema" | "openxml_table_schema"
+        )
+    });
+    if !plain_name || clause {
+        out.push(violation(
+            "query-legacy-call",
+            "a ::function call takes one undelimited name and a plain alias".into(),
+            node,
+        ));
+    }
+}
+
 pub(super) fn query_cursor(node: Node, source: &[u8], out: &mut Vec<Violation>) {
     let children: Vec<Node> = named_children(node);
     let Some(at) = children.iter().position(|n| n.kind() == "keyword_cursor") else {

@@ -3104,3 +3104,60 @@ SELECT a INTO #x FROM t UNION SELECT b FROM u;
             (relation
               (object_reference
                 (identifier)))))))))
+
+================================================================================
+Legacy :: call of a system table-valued function
+================================================================================
+
+SELECT p.name
+FROM ::fn_listextendedproperty(NULL, N'schema', N'dbo', NULL, NULL, NULL, NULL) AS p
+CROSS APPLY ::fn_helpcollations() c;
+
+--------------------------------------------------------------------------------
+
+(program
+  (batch
+    (statement
+      (query_specification
+        (select
+          (keyword_select)
+          (select_expression
+            (term
+              (field
+                (object_reference
+                  (identifier))
+                (identifier)))))
+        (from
+          (keyword_from)
+          (relation
+            (invocation
+              (object_reference
+                (identifier))
+              (term
+                (literal
+                  (keyword_null)))
+              (term
+                (literal))
+              (term
+                (literal))
+              (term
+                (literal
+                  (keyword_null)))
+              (term
+                (literal
+                  (keyword_null)))
+              (term
+                (literal
+                  (keyword_null)))
+              (term
+                (literal
+                  (keyword_null))))
+            (keyword_as)
+            (identifier))
+          (apply_join
+            (keyword_cross)
+            (keyword_apply)
+            (invocation
+              (object_reference
+                (identifier)))
+            (identifier)))))))
