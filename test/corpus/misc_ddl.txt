@@ -1254,3 +1254,57 @@ DROP XML SCHEMA COLLECTION sc2;
         (keyword_collection)
         (object_reference
           (identifier))))))
+
+================================================================================
+Event session attributes in parentheses and with a sign
+================================================================================
+
+CREATE EVENT SESSION s ON SERVER
+ADD EVENT sqlserver.rpc_completed (SET collect_data_stream = (1), collect_statement = -1),
+ADD EVENT sqlserver.sql_batch_completed
+ADD TARGET package0.event_file (SET filename = N'trace.xel', max_file_size = ((50)));
+
+--------------------------------------------------------------------------------
+
+(program
+  (batch
+    (statement
+      (create_event_session
+        (keyword_create)
+        (keyword_event)
+        (keyword_session)
+        (identifier)
+        (keyword_on)
+        (keyword_server)
+        (keyword_add)
+        (keyword_event)
+        (event_session_event
+          (object_reference
+            (identifier)
+            (identifier))
+          (keyword_set)
+          (option
+            (identifier)
+            (literal))
+          (option
+            (identifier)
+            (literal)))
+        (keyword_add)
+        (keyword_event)
+        (event_session_event
+          (object_reference
+            (identifier)
+            (identifier)))
+        (keyword_add)
+        (keyword_target)
+        (event_session_target
+          (object_reference
+            (identifier)
+            (identifier))
+          (keyword_set)
+          (option
+            (identifier)
+            (literal))
+          (option
+            (identifier)
+            (literal)))))))

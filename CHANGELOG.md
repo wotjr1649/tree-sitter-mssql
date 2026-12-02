@@ -17,6 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The consumers are Rust programs that depend on release tags; go-treesitter is frozen at v1.0.0 on its old pins (ADR-0008).
 - tree-check requires `tree-sitter = "0.27"` instead of exactly 0.27.2; its lockfile stays on 0.27.2 (#106).
 - CI: the oracle replay is the Rust test `crates/tree-check/tests/oracle_replay.rs`, with the same per-case outcomes as the Node replay it replaces. The grammar crate and tree-check are tested on Linux, Windows and macOS. `Oracle engine` runs on manual dispatch only (#106).
+- Extended Events attribute values in parentheses or with a minus sign parse in `ADD EVENT … (SET …)` and `ADD TARGET … (SET …)`, such as `collect_statement = (1)` and `max_file_size = ((50))` (they had an error tree). The value stays the option's `value` literal. tree-check rejects a value SQL Server rejects: a name, `NULL`, `DEFAULT`, `ON`, a unit, money, an ODBC escape, or a negative string or binary value (`event-session-value`, Msg 102, 156); a name, a unit and `NULL` were accepted before. The 40 `event-session-values` probes record LocalDB verdicts at levels 100–170 in both sessions. Parse states rise from 13,479 to 13,496 (+0.13 %); the main lexer keeps 274 states.
 
 ### Removed
 

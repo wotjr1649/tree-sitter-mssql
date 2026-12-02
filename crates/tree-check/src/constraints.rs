@@ -264,6 +264,9 @@ fn check_syntax(tree: &Tree, source: &[u8]) -> Vec<Violation> {
             "relation" | "apply_join" => {
                 query_legacy_call(node, source, &mut out);
             }
+            "event_session_event" | "event_session_target" => {
+                event_session_values(node, source, &mut out);
+            }
             "set_operation" => {
                 nested_set_clauses(node, &context, &mut out);
             }

@@ -835,7 +835,7 @@ export default {
           wrapped_in_parenthesis(
             repeat(
               choice(
-                seq($.keyword_set, comma_list($.option, true)),
+                seq($.keyword_set, comma_list($._event_session_option, true)),
                 seq($.keyword_action, paren_list($.object_reference, true)),
                 $.where,
               ),
@@ -850,9 +850,27 @@ export default {
     prec.right(
       seq(
         field('name', $.object_reference),
-        optional(wrapped_in_parenthesis(seq($.keyword_set, comma_list($.option, true)))),
+        optional(
+          wrapped_in_parenthesis(seq($.keyword_set, comma_list($._event_session_option, true))),
+        ),
       ),
     ),
+
+  // An event or target attribute value may be negative and in any number of parentheses:
+  // `collect_statement=(1)`, `max_file_size=((50))`, `source_type=-1`. tree-check rejects
+  // the values SQL Server rejects, such as NULL or a unit.
+  _event_session_option: ($) => choice($.option, alias($._event_session_wrapped_option, $.option)),
+  _event_session_wrapped_option: ($) =>
+    seq(
+      field('name', $.identifier),
+      '=',
+      choice(seq('-', field('value', $.literal)), $._event_session_wrapped_value),
+    ),
+  _event_session_wrapped_value: ($) =>
+    wrapped_in_parenthesis(
+      choice(seq(optional('-'), field('value', $.literal)), $._event_session_wrapped_value),
+    ),
+
   create_aggregate: ($) =>
     seq(
       $.keyword_create,

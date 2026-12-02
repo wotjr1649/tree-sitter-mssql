@@ -23629,7 +23629,7 @@
                               "members": [
                                 {
                                   "type": "SYMBOL",
-                                  "name": "option"
+                                  "name": "_event_session_option"
                                 },
                                 {
                                   "type": "REPEAT",
@@ -23642,7 +23642,7 @@
                                       },
                                       {
                                         "type": "SYMBOL",
-                                        "name": "option"
+                                        "name": "_event_session_option"
                                       }
                                     ]
                                   }
@@ -23755,7 +23755,7 @@
                         "members": [
                           {
                             "type": "SYMBOL",
-                            "name": "option"
+                            "name": "_event_session_option"
                           },
                           {
                             "type": "REPEAT",
@@ -23768,7 +23768,7 @@
                                 },
                                 {
                                   "type": "SYMBOL",
-                                  "name": "option"
+                                  "name": "_event_session_option"
                                 }
                               ]
                             }
@@ -23790,6 +23790,114 @@
           }
         ]
       }
+    },
+    "_event_session_option": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "option"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_event_session_wrapped_option"
+          },
+          "named": true,
+          "value": "option"
+        }
+      ]
+    },
+    "_event_session_wrapped_option": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "FIELD",
+          "name": "name",
+          "content": {
+            "type": "SYMBOL",
+            "name": "identifier"
+          }
+        },
+        {
+          "type": "STRING",
+          "value": "="
+        },
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "SEQ",
+              "members": [
+                {
+                  "type": "STRING",
+                  "value": "-"
+                },
+                {
+                  "type": "FIELD",
+                  "name": "value",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "literal"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "SYMBOL",
+              "name": "_event_session_wrapped_value"
+            }
+          ]
+        }
+      ]
+    },
+    "_event_session_wrapped_value": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "STRING",
+          "value": "("
+        },
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "SEQ",
+              "members": [
+                {
+                  "type": "CHOICE",
+                  "members": [
+                    {
+                      "type": "STRING",
+                      "value": "-"
+                    },
+                    {
+                      "type": "BLANK"
+                    }
+                  ]
+                },
+                {
+                  "type": "FIELD",
+                  "name": "value",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "literal"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "SYMBOL",
+              "name": "_event_session_wrapped_value"
+            }
+          ]
+        },
+        {
+          "type": "STRING",
+          "value": ")"
+        }
+      ]
     },
     "create_aggregate": {
       "type": "SEQ",
