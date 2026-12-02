@@ -14,8 +14,9 @@ v1.0.0 so consumers can keep reachable pins and get fixes.
 
 **Origin.** This repository is independent (ADR-0007). It started from the original grammar's v1.0.0, commit [`852cbd2`](https://github.com/alfpricot/tree-sitter-mssql/commit/852cbd20d7dc8078bdea0ebbcbb621e78c86f0cf), merged with its full history on 2026-11-15; that grammar started as a fork of [`tree-sitter-sql`](https://github.com/DerekStride/tree-sitter-sql) by Derek Stride. Its later changes are not merged: defects are fixed here. See [ADR-0001](docs/decisions/ADR-0001-continue-from-upstream-v1.md), [ADR-0007](docs/decisions/ADR-0007-independent-repository.md) and [NOTICE](NOTICE).
 
-**Consumer.** `go-treesitter`, a CGO-free Go tree-sitter library, pins a release of this repository and regenerates
-its T-SQL parser with its own pinned tree-sitter CLI.
+**Consumers.** The owner's Rust programs depend on release tags of this repository
+([Using from Rust](#using-from-rust), [ADR-0008](docs/decisions/ADR-0008-rust-consumers.md)). `go-treesitter`, the
+CGO-free Go library this repository first served, is frozen at its v1.0.0 on its old pins.
 
 **Correctness reference.** Valid T-SQL means what SQL Server's own parser accepts under `SET PARSEONLY ON` at a stated compatibility level. Where tests inherited from 1.0.0 or [docs/accepted-gaps.md](docs/accepted-gaps.md) disagree with SQL Server, SQL Server wins. [docs/roadmap.md](docs/roadmap.md) records the milestones.
 
@@ -32,9 +33,8 @@ From 2.0.0:
 
 - every engine-accepted oracle case passes tree-check; under QUOTED_IDENTIFIER OFF, tree-check re-parses a
   session-aware projection when needed (the grammar alone misses three accepted OFF cases);
-- every case SQL Server rejects is rejected by the grammar or by the constraint layer in `crates/tree-check` (also a
-  WebAssembly module for CGO-free hosts, [docs/constraint-wasm.md](docs/constraint-wasm.md)), or is listed with its
-  reason in `oracle/data/rejected-clean.json` (including runner exclusions). Those reasons are declarations or the catalog,
+- every case SQL Server rejects is rejected by the grammar or by the constraint layer in `crates/tree-check`, or
+  is listed with its reason in `oracle/data/rejected-clean.json` (including runner exclusions). Those reasons are declarations or the catalog,
   the edition, platform or server configuration, a feature these builds lack, or a limit of the oracle runner;
   no oracle case is classified as an open grammar gap.
 
@@ -125,16 +125,16 @@ what was measured.
 | Correctness against SQL Server | Meets, with limits | Every engine-accepted oracle case passes tree-check (SQL Server 2017–2025, levels 100–170, both QUOTED_IDENTIFIER settings); the grammar alone misses three OFF cases. The 445 rejected or runner-excluded pairs not flagged are classified (context, version, environment, runner). The oracle was written by this project, so it is a regression gate more than an independent test. |
 | Real-world agreement | Meets, with limits | 5,987 of 5,987 accepted scripts clean, 18 of 19 rejected flagged; the one miss is a context error (Msg 137). One source, only 19 rejected scripts, and the corpus was also used during development. |
 | Robustness | Meets | No crash, hang or superlinear time on 43 stress inputs (nesting to 50,000, 200,000-term chains, an 8 MB literal) or on 41 synthetic classes (exponents 0.96–1.06). |
-| Performance and memory | Meets, with limits | About 10 MB/s parsing, 5 MB/s with tree-check, about 26 bytes of tree per source byte, a 2.25 MB script peaks at about 102 MiB of process memory; the WASM module starts at 14 MiB. 2.0.0 was about 13 % slower and 4–5 % more memory-hungry than 1.0.0 on clean input. 2.1.1 (native gcc `-O2`) is about 1–3 % faster than 1.0.0 on every private-corpus size band, the fixtures and synthetic inputs. Oracle throughput is 15.2 % higher, with a per-input median speed ratio of 0.984. Corpus tests are 1.6 % slower. A clang/WASM build is 2–5 % slower. Its trees are 0.3–4 % larger. |
+| Performance and memory | Meets, with limits | About 10 MB/s parsing, 5 MB/s with tree-check, about 26 bytes of tree per source byte, a 2.25 MB script peaks at about 102 MiB of process memory. 2.0.0 was about 13 % slower and 4–5 % more memory-hungry than 1.0.0 on clean input. 2.1.1 (native gcc `-O2`) is about 1–3 % faster than 1.0.0 on every private-corpus size band, the fixtures and synthetic inputs. Oracle throughput is 15.2 % higher, with a per-input median speed ratio of 0.984. Corpus tests are 1.6 % slower. A clang/WASM build is 2–5 % slower. Its trees are 0.3–4 % larger. |
 | Incremental editing | Meets, with limits | An incremental tree equals a fresh parse on all 8,063 measured edits (an earlier candidate differed on 24 edits of one file; fixed by a grammar change). Reparse time per edit matches 1.0.0 in 2.1.1 (median per-edit ratio 0.986 on 528 edits of 24 real files; 2.0.0 took about 1.4–1.9 times as long); summed over edits, files of 100 KB–1 MB still take 10 % longer. The edits are four simple kinds, and tree-sitter 0.27.2 has known runtime defects in incremental parsing that 0.27.3 (not released) addresses; 0.27.3 was not tested. Per edit, the reuse repairs cut re-lexed tokens by 8.7 %; 52 edits that leave the text invalid re-lex more than before (by more than 4 tokens, at most +28). |
 | API stability | Meets | 2.0.0 removed or renamed no node kinds or fields and added 244 named or anonymous node kinds. 40 of the 5,379 distinct inputs that 1.0.0 parsed cleanly got a different tree, so this was a SemVer major. The [migration guide](docs/migrating-from-1.0.md#trees-that-change-for-valid-input) shows representative changes. |
-| Verification in CI | Meets (read from the workflow files) | Full Verify runs on ready pull requests and pushes to `main`. It includes oracle replay, corpus, fixtures, comment/case/whitespace mutation and WASM parity. Oracle engine runs against SQL Server 2017, 2019, 2022 and 2025 on relevant pull requests and weekly. Fuzz covers the parser, scanner and tree-check on relevant pull requests and weekly. |
+| Verification in CI | Meets (read from the workflow files) | Full Verify runs on ready pull requests and pushes to `main`. It includes corpus, fixtures, comment/case/whitespace mutation, and Rust tests with the oracle replay on Linux, Windows and macOS. Oracle engine regenerates verdicts on SQL Server 2017, 2019, 2022 and 2025 on manual dispatch. Fuzz covers the parser, scanner and tree-check on relevant pull requests and weekly. |
 | Maintenance | Meets, with limits | One maintainer. See the [release history](CHANGELOG.md) through 2.8.0. |
 
 **Known limits.** Errors that need context (undeclared variables, conflicting hints, boolean versus scalar, names,
 permissions) are outside a grammar and are not flagged. Some Azure Synapse syntax kept from 1.0.0 is accepted by the
 grammar but not by SQL Server. Session settings other than QUOTED_IDENTIFIER are at their defaults, SQL Server
-2008–2016 are not verified, and the WASM module is the unoptimised build.
+2008–2016 are not verified.
 
 ## Using it
 
@@ -142,13 +142,7 @@ Nothing is published to crates.io, npm or any other registry. Pin a tag or commi
 The generated parser (`src/parser.c`, `src/grammar.json`, `src/node-types.json`) is committed, and
 `src/scanner.c` must be compiled alongside `src/parser.c`.
 
-For Rust, pin a release tag in `Cargo.toml`. To pin a commit, replace `tag = "v2.8.0"` with `rev = "<commit>"`.
-
-```toml
-[dependencies]
-tree-sitter = "0.27"
-tree-sitter-mssql = { git = "https://github.com/wotjr1649/tree-sitter-mssql", tag = "v2.8.0" }
-```
+For Rust, see [Using from Rust](#using-from-rust).
 
 ### Requirements
 
@@ -156,6 +150,29 @@ tree-sitter-mssql = { git = "https://github.com/wotjr1649/tree-sitter-mssql", ta
   runtime, whose 0.27.2 release requires Rust 1.90 or newer.
 - For Node.js, `tree-sitter` `^0.25.0` is an optional peer dependency. Building the addon from source requires Python
   and the platform's C/C++ build tools for `node-gyp`. This repository uses Node.js 24 (`.nvmrc`).
+
+## Using from Rust
+
+Depend on a release tag:
+
+```toml
+[dependencies]
+tree-sitter = "0.27"
+tree-sitter-mssql = { git = "https://github.com/wotjr1649/tree-sitter-mssql", tag = "vX.Y.Z" }
+# Optional: the constraint layer and the dynamic SQL helper, from the same tag.
+tree-check = { git = "https://github.com/wotjr1649/tree-sitter-mssql", tag = "vX.Y.Z" }
+```
+
+Use a tag from the [releases](https://github.com/wotjr1649/tree-sitter-mssql/releases). To pin a commit, replace
+`tag = "vX.Y.Z"` with `rev = "<commit>"`.
+
+- **Download size.** Cargo fetches the full repository history for a Git dependency. In CI, cache `~/.cargo/git`
+  (and `~/.cargo/registry`) between runs.
+- **Symbol clash.** This crate exports the same C symbol, `tree_sitter_mssql`, as the original grammar's crate
+  (alfpricot/tree-sitter-mssql). Verified on 2026-12-02: linking both into one binary gives no link error, and both
+  `LANGUAGE` constants resolve to the same parser, so one grammar is silently replaced by the other.
+- **Guard.** Keep exactly one of them in the dependency graph. In CI, `cargo tree -i tree-sitter-mssql` fails with
+  "specification ... is ambiguous" when both are present, and `cargo tree --duplicates` lists both.
 
 ## Usage
 
@@ -191,7 +208,7 @@ Most root files sit where a tool expects them: npm, node-gyp, cargo, the tree-si
 | **Tests and tools** | |
 | `test/` | Corpus, fixtures, highlight and query tests, node-kind snapshot, cost baselines |
 | `oracle/` | SQL Server oracle: recorded cases and verdicts (`data/`) and the .NET runners (`runners/`) |
-| `crates/tree-check/` | Constraint layer: Rust library, CLI and wasm reactor |
+| `crates/tree-check/` | Constraint layer and dynamic SQL payloads: Rust library and CLI |
 | `scripts/` | Node check and maintenance scripts with their tests |
 | `fuzz/` | `cargo-fuzz` target |
 | **Documents** | |

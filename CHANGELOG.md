@@ -5,6 +5,29 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- tree-check: `dynamic_sql(tree, source)` returns the payloads of `EXEC('...')`, `EXECUTE('...')`, each literal operand of `EXEC('...' + @v + '...')` and `sp_executesql`'s first argument, unescaped (`N` prefix and quotes removed, `''` to `'`), with the literal's byte range and a map from each payload byte back to the source. `queries/injections.scm` is unchanged (#107).
+
+### Changed
+
+- The consumers are Rust programs that depend on release tags; go-treesitter is frozen at v1.0.0 on its old pins (ADR-0008).
+- tree-check requires `tree-sitter = "0.27"` instead of exactly 0.27.2; its lockfile stays on 0.27.2 (#106).
+- CI: the oracle replay is the Rust test `crates/tree-check/tests/oracle_replay.rs`, with the same per-case outcomes as the Node replay it replaces. The grammar crate and tree-check are tested on Linux, Windows and macOS. `Oracle engine` runs on manual dispatch only (#106).
+
+### Removed
+
+- The tree-check WASM reactor (`tc_*` ABI), its toolchain pins, build and parity scripts, and `docs/constraint-wasm.md` (#106).
+- `scripts/oracle-replay.mjs`, the Node binding CI job, the parse benchmark workflow and scripts, the fixture throughput report and the cache cleanup workflow (#106).
+
+### Documentation
+
+- ADR-0008 records the Rust consumers, the frozen go-treesitter and the CI simplification, and supersedes ADR-0005's consumer and WASM decisions.
+- README: "Using from Rust", with the Git history download, the C symbol shared with the original grammar's crate and a dependency-graph guard.
+- `docs/consuming.md`: injections do not unescape dynamic SQL; SQL built in variables is out of reach (#107).
+
 ## [2.8.0] - 2026-11-23
 
 ### Changed
@@ -193,7 +216,7 @@ removed. See [docs/migrating-from-1.0.md](docs/migrating-from-1.0.md).
 
 - The constraint layer (`crates/tree-check`) is a library split by rule family, and it builds into a WebAssembly
   reactor with a C ABI and a native/wasm parity gate over every oracle case
-  ([docs/constraint-wasm.md](docs/constraint-wasm.md)).
+  (`docs/constraint-wasm.md`, removed in #106).
 - `oracle/data/rejected-clean.json` classifies every engine-rejected case that parses cleanly; the replay fails on an
   unclassified one. ScriptDOM is a second opinion (`oracle/runners/ScriptDomCheck`).
 - `scripts/comment-mutate.mjs --axes comment,case,whitespace` gates in Verify that comments, keyword case and
