@@ -11257,7 +11257,7 @@
     },
     "_single_quote_string": {
       "type": "PATTERN",
-      "value": "[nN]?'([^']|'')*'"
+      "value": "N?'([^']|'')*'"
     },
     "_natural_number": {
       "type": "PATTERN",
@@ -15029,17 +15029,57 @@
                             "type": "CHOICE",
                             "members": [
                               {
-                                "type": "SYMBOL",
-                                "name": "keyword_data_source"
+                                "type": "SEQ",
+                                "members": [
+                                  {
+                                    "type": "CHOICE",
+                                    "members": [
+                                      {
+                                        "type": "SYMBOL",
+                                        "name": "keyword_data_source"
+                                      },
+                                      {
+                                        "type": "BLANK"
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "type": "SYMBOL",
+                                    "name": "identifier"
+                                  }
+                                ]
                               },
                               {
-                                "type": "BLANK"
+                                "type": "ALIAS",
+                                "content": {
+                                  "type": "SYMBOL",
+                                  "name": "keyword_data_source"
+                                },
+                                "named": true,
+                                "value": "identifier"
                               }
                             ]
+                          }
+                        ]
+                      },
+                      {
+                        "type": "BLANK"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "CHOICE",
+                    "members": [
+                      {
+                        "type": "SEQ",
+                        "members": [
+                          {
+                            "type": "SYMBOL",
+                            "name": "keyword_with"
                           },
                           {
                             "type": "SYMBOL",
-                            "name": "identifier"
+                            "name": "exec_result_sets"
                           }
                         ]
                       },

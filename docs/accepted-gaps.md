@@ -2,7 +2,7 @@
 
 ## Current oracle status
 
-The replay covers 11,359 sources and 22,718 session/case pairs. All 16,176
+The replay covers 11,425 sources and 22,850 session/case pairs. All 16,226
 engine-accepted pairs pass tree-check. The [rejected-clean ledger](../oracle/data/rejected-clean.json)
 contains 449 pairs (192 ON, 257 OFF): context 115, environment 294, version 36 and runner 4.
 There are zero entries classified as `gap`. The #87 history records one incremental difference.
@@ -35,6 +35,12 @@ observations are classified separately with their measured reason. The grammar s
 consumers needing the validation results must also use the constraint layer (ADR-0003).
 
 ## Under-acceptance and unmeasured syntax
+
+A NUL character (U+0000) inside a string literal ends the token for tree-sitter, so
+`SELECT 'a<NUL>b'` parses to an error tree. SQL Server accepts it (LocalDB 17.0.1000.7, level 170,
+QUOTED_IDENTIFIER ON); a NUL between tokens is a separator for both (`metamorphic-whitespace`).
+The case is not an oracle probe because the replay refuses an engine-accepted error tree.
+
 
 The forms below pass LocalDB 17.0.1000.7 PARSEONLY at levels 100–170 with QUOTED_IDENTIFIER ON
 and OFF (`TRY_CONVERT` from level 110) and still parse to an error tree. The replay refuses an
@@ -126,6 +132,9 @@ rejected neighbours on LocalDB 17.0.1000.7 at levels 100–170 in both sessions.
 | A natively compiled inline table-valued function, `RETURNS TABLE WITH NATIVE_COMPILATION, SCHEMABINDING AS RETURN …` | `query-native-atomic` rejected it | clean | `set-declare-native/function-native-inline*` |
 | Empty entries in the `WITH` list of `CREATE EXTERNAL DATA SOURCE` and `CREATE EXTERNAL FILE FORMAT`: `WITH (LOCATION = 'x',)`, `WITH (, TYPE = BLOB_STORAGE,, LOCATION = 'x')`, `WITH ()` | error tree | parses; other option lists keep rejecting a trailing comma | `external-empty-options/*` |
 | `$nodeid`, `$fromid`, `$toid`, `$edgeid` (not graph pseudo-columns; Msg 126) | error tree | unchanged: SQL Server rejects them. `$node_id`, `$from_id` and `$to_id` parse | `graph-pseudo-column-names/*` |
+| A function call, number, `NULL`, parentheses, `COLLATE`, `CASE`, a subquery or a member of a variable in `EXEC ( … )`; a second value without `AT`; an expression or parenthesized value passed with `AT` | clean | `exec-dynamic-string` rejects them (Msg 102, 156) | `exec-dynamic-sql/*` |
+| Lower-case `n'…'` (`exec(n'select 1')`, `= n'a'`) | clean, read as a Unicode string | the lexer takes only `N` as the prefix; `n'abc'` is a name and a string, which SQL Server rejects where that shape cannot occur (Msg 102, 128, 156) and reads as a column alias in `SELECT n'abc'` | `exec-dynamic-sql/lowercase-n-*` |
+| `EXEC ( … ) AT DATA_SOURCE` (a linked server named DATA_SOURCE), `EXEC ( … ) [AT server] WITH RESULT SETS …`, and `DEFAULT` passed with `AT` | error tree, or `gap-reserved-name` for `DEFAULT` | clean | `exec-dynamic-sql/at-*`, `exec-dynamic-sql/result-sets-*` |
 
 SQL Server also skips empty entries in the `WITH` list of `CREATE EXTERNAL TABLE` and in a file
 format's `FORMAT_OPTIONS (…)`; those still parse to an error tree.
