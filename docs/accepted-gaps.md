@@ -2,7 +2,7 @@
 
 ## Current oracle status
 
-The replay covers 11,256 sources and 22,512 session/case pairs. All 16,080
+The replay covers 11,296 sources and 22,592 session/case pairs. All 16,118
 engine-accepted pairs pass tree-check. The [rejected-clean ledger](../oracle/data/rejected-clean.json)
 contains 449 pairs (192 ON, 257 OFF): context 115, environment 294, version 36 and runner 4.
 There are zero entries classified as `gap`. The #87 history records one incremental difference.
@@ -120,6 +120,7 @@ rejected neighbours on LocalDB 17.0.1000.7 at levels 100–170 in both sessions.
 | Form | Before | Now | Probes |
 | --- | --- | --- | --- |
 | `FROM ::fn_name(...)`, the pre-2005 call of a system table-valued function, in `FROM`, `JOIN` and `APPLY` | error tree | parses; `query-legacy-call` rejects a schema or delimited name, a column alias list, `FOR SYSTEM_TIME`, a table hint and `TABLESAMPLE` (Msg 102, 156, 319). A name that is not a system function (Msg 195) is `context` | `legacy-system-functions/*` |
+| Extended Events attribute values in parentheses or negative: `ADD EVENT e (SET collect_statement = (1))`, `ADD TARGET t (SET max_file_size = (50))`, `source_type = -1` | error tree | parses; `event-session-value` rejects a name, `NULL`, `DEFAULT`, `ON`, a unit, money, an ODBC escape and a negative string or binary value (Msg 102, 156); the name, unit and `NULL` forms were clean before | `event-session-values/*` |
 
 ### Remaining after the 2.8.0 review
 

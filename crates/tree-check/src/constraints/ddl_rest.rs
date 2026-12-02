@@ -680,3 +680,32 @@ pub(super) fn ddl_rest_closing(node: Node, source: &[u8], out: &mut Vec<Violatio
         _ => {}
     }
 }
+
+/// Event and target attributes (event-session-values probes, LocalDB 17.0.1000.7, levels
+/// 100-170): a number, string or binary literal in any number of parentheses, and a number may be
+/// negative. NULL, DEFAULT, ON, a name, a unit, money, an ODBC escape and a negative string or
+/// binary value are Msg 102 or 156.
+pub(super) fn event_session_values(node: Node, source: &[u8], out: &mut Vec<Violation>) {
+    for option in direct_options(node) {
+        let valid = option.child_by_field_name("value").is_some_and(|value| {
+            let text = &source[value.byte_range()];
+            value.kind() == "literal"
+                && value.named_child_count() == 0
+                && option.syntax_named_child_count() == 2
+                && !text.starts_with(b"$")
+                && (!has_child(option, "-")
+                    || text
+                        .first()
+                        .is_some_and(|c| c.is_ascii_digit() || *c == b'.')
+                        && !text[1..].starts_with(b"x")
+                        && !text[1..].starts_with(b"X"))
+        });
+        if !valid {
+            out.push(violation(
+                "event-session-value",
+                "an event or target attribute takes a number, string or binary literal".into(),
+                option,
+            ));
+        }
+    }
+}
