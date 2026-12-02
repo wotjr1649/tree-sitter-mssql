@@ -216,7 +216,7 @@ removed. See [docs/migrating-from-1.0.md](docs/migrating-from-1.0.md).
 
 - The constraint layer (`crates/tree-check`) is a library split by rule family, and it builds into a WebAssembly
   reactor with a C ABI and a native/wasm parity gate over every oracle case
-  ([docs/constraint-wasm.md](docs/constraint-wasm.md)).
+  (`docs/constraint-wasm.md`, removed in #106).
 - `oracle/data/rejected-clean.json` classifies every engine-rejected case that parses cleanly; the replay fails on an
   unclassified one. ScriptDOM is a second opinion (`oracle/runners/ScriptDomCheck`).
 - `scripts/comment-mutate.mjs --axes comment,case,whitespace` gates in Verify that comments, keyword case and

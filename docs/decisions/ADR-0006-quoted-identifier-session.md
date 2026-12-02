@@ -73,7 +73,7 @@ quote is not converted and remains a syntax error.
 The ABI version in the identity is 2. The existing `tc_check(ptr,len)` keeps the initial ON. The third field of
 `tc_check_v2(ptr,len,quoted_identifier)` is `0=ON`, `1=OFF`, and any other value returns handle 0 without an SQL verdict.
 The ownership rules for input and results are the same. The session is passed on each call and does not carry over to
-the next call. For the detailed contract, follow [constraint-wasm.md](../constraint-wasm.md).
+the next call. The detailed contract was in `docs/constraint-wasm.md`, which ADR-0008 removed (in the history up to v2.8.0).
 
 The replay reads `session_set.quoted_identifier` from the oracle meta and interprets existing files as ON. Existing case
 IDs stay for ON, and the OFF baseline is distinguished by `@qi-off`. WASM parity checks every oracle, fixture and edit
