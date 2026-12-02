@@ -23223,8 +23223,13 @@
           }
         },
         {
-          "type": "SYMBOL",
-          "name": "with_options"
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_external_with_options"
+          },
+          "named": true,
+          "value": "with_options"
         }
       ]
     },
@@ -23256,10 +23261,96 @@
           }
         },
         {
-          "type": "SYMBOL",
-          "name": "with_options"
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_external_with_options"
+          },
+          "named": true,
+          "value": "with_options"
         }
       ]
+    },
+    "_external_with_options": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "keyword_with"
+        },
+        {
+          "type": "STRING",
+          "value": "("
+        },
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "_commas"
+            },
+            {
+              "type": "BLANK"
+            }
+          ]
+        },
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "SEQ",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "option"
+                },
+                {
+                  "type": "REPEAT",
+                  "content": {
+                    "type": "SEQ",
+                    "members": [
+                      {
+                        "type": "SYMBOL",
+                        "name": "_commas"
+                      },
+                      {
+                        "type": "SYMBOL",
+                        "name": "option"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "type": "CHOICE",
+                  "members": [
+                    {
+                      "type": "SYMBOL",
+                      "name": "_commas"
+                    },
+                    {
+                      "type": "BLANK"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "BLANK"
+            }
+          ]
+        },
+        {
+          "type": "STRING",
+          "value": ")"
+        }
+      ]
+    },
+    "_commas": {
+      "type": "REPEAT1",
+      "content": {
+        "type": "STRING",
+        "value": ","
+      }
     },
     "create_statistics": {
       "type": "PREC_RIGHT",
