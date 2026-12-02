@@ -10,7 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - tree-check: `dynamic_sql(tree, source)` returns the payloads of `EXEC('...')`, `EXECUTE('...')`, each literal operand of `EXEC('...' + @v + '...')` and `sp_executesql`'s first argument, unescaped (`N` prefix and quotes removed, `''` to `'`), with the literal's byte range and a map from each payload byte back to the source. `queries/injections.scm` is unchanged (#107).
-- `FROM ::fn_name(...)`, the pre-2005 call of a system table-valued function, parses in `FROM`, `JOIN` and `APPLY` (it had an error tree). The relation or `apply_join` holds a `::` token before the `invocation`. tree-check rejects a schema or delimited name, a column alias list, `FOR SYSTEM_TIME`, a table hint and `TABLESAMPLE` (`query-legacy-call`, Msg 102, 156, 319). The 30 `legacy-system-functions` probes record LocalDB verdicts at levels 100–170 in both sessions. Parse states rise from 13,442 to 13,479 (+0.28 %); the main lexer keeps 274 states.
+- `FROM ::fn_name(...)`, the pre-2005 call of a system table-valued function, parses in `FROM`, `JOIN` and `APPLY` (it had an error tree). The relation or `apply_join` holds a `::` token before the `invocation`. tree-check rejects a schema or delimited name, a column alias list, `FOR SYSTEM_TIME`, a table hint and `TABLESAMPLE` (`query-legacy-call`, Msg 102, 156, 319). Under QUOTED_IDENTIFIER OFF, tree-check no longer reads a line that starts with `::` as an SQLCMD command. The 30 `legacy-system-functions` probes record LocalDB verdicts at levels 100–170 in both sessions. Parse states rise from 13,442 to 13,479 (+0.28 %); the main lexer keeps 274 states.
 
 ### Changed
 
