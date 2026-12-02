@@ -197,6 +197,10 @@ fn check_syntax(tree: &Tree, source: &[u8]) -> Vec<Violation> {
             "set_statement" => {
                 query_cursor(node, source, &mut out);
                 query_offsets(node, source, &mut out);
+                query_statistics(node, source, &mut out);
+            }
+            "var_declaration" => {
+                query_declare_nullability(node, &mut out);
             }
             "atomic_clause" => {
                 query_atomic(node, source, &mut out);

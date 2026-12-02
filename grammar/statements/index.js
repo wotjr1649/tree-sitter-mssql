@@ -172,7 +172,14 @@ export default {
   // initializer may be any expression (a function call is the common case).
   var_declaration: ($) =>
     choice(
-      seq($.identifier, optional($.keyword_as), $._type, optional(seq('=', $._expression))),
+      // NULL and NOT NULL are valid only in natively compiled modules (tree-check).
+      seq(
+        $.identifier,
+        optional($.keyword_as),
+        $._type,
+        optional(choice($.keyword_null, $._not_null)),
+        optional(seq('=', $._expression)),
+      ),
       seq(alias($._tsql_parameter, $.identifier), optional($.keyword_as), $.keyword_cursor),
     ),
 

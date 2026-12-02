@@ -26699,7 +26699,15 @@
           "named": true
         },
         {
+          "type": "keyword_not",
+          "named": true
+        },
+        {
           "type": "keyword_ntext",
+          "named": true
+        },
+        {
+          "type": "keyword_null",
           "named": true
         },
         {

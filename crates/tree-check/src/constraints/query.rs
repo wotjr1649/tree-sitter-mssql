@@ -237,11 +237,86 @@ pub(super) fn query_module(node: Node, out: &mut Vec<Violation>) {
             node,
         ));
     }
-    // function-native-missing-atomic: 10783.
-    if native && !atomic {
+    // function-native-missing-atomic: 10783. A native inline table-valued function has no
+    // BEGIN ATOMIC (set-declare-native/function-native-inline, accepted at levels 100-170).
+    let inline = has_child(node, "keyword_table")
+        && node
+            .child_by_field_name("body")
+            .is_some_and(|b| has_child(b, "keyword_return"));
+    if native && !atomic && !inline {
         out.push(violation(
             "query-native-atomic",
             "NATIVE_COMPILATION needs BEGIN ATOMIC".into(),
+            node,
+        ));
+    }
+}
+
+// set-declare-native probes, LocalDB 17.0.1000.7, levels 100-170: SET STATISTICS takes IO, TIME,
+// PROFILE and XML, undelimited, followed by ON or OFF (Msg 195, 102); only STATISTICS takes a list.
+pub(super) fn query_statistics(node: Node, source: &[u8], out: &mut Vec<Violation>) {
+    let parts = named_children(node);
+    let fields = parts.iter().filter(|n| n.kind() == "field").count();
+    let name = parts
+        .get(1)
+        .map(|n| upper_text(*n, source))
+        .unwrap_or_default();
+    if name == "OFFSETS" {
+        return;
+    }
+    let statistics = parts[1].kind() == "object_reference" && name == "STATISTICS";
+    let valid = if statistics {
+        parts.len() == fields + 3
+            && parts
+                .last()
+                .is_some_and(|n| matches!(n.kind(), "keyword_on" | "keyword_off"))
+            && parts.iter().filter(|n| n.kind() == "field").all(|n| {
+                matches!(
+                    upper_text(*n, source).as_str(),
+                    "IO" | "TIME" | "PROFILE" | "XML"
+                )
+            })
+    } else {
+        fields < 2
+    };
+    if !valid {
+        out.push(violation(
+            "query-set-statistics",
+            "SET STATISTICS takes IO, TIME, PROFILE or XML and ON or OFF".into(),
+            node,
+        ));
+    }
+}
+
+// set-declare-native probes, LocalDB 17.0.1000.7, levels 100-170: NULL or NOT NULL after a
+// variable's type only in a natively compiled module (Msg 102), and NOT NULL needs a value (10795).
+pub(super) fn query_declare_nullability(node: Node, out: &mut Vec<Violation>) {
+    if !has_child(node, "keyword_null") {
+        return;
+    }
+    let native = ancestors(node)
+        .find(|p| {
+            matches!(
+                p.kind(),
+                "create_procedure"
+                    | "alter_procedure"
+                    | "create_function"
+                    | "alter_function"
+                    | "create_trigger"
+                    | "alter_trigger"
+            )
+        })
+        .is_some_and(|module| {
+            preorder(module)
+                .take_while(|p| p.start_byte() < node.start_byte())
+                .any(|p| p.kind() == "keyword_native_compilation")
+        });
+    let initialized = has_child(node, "=");
+    if !native || has_child(node, "keyword_not") && !initialized {
+        out.push(violation(
+            "query-declare-nullability",
+            "a variable's NULL or NOT NULL needs a natively compiled module, NOT NULL a value"
+                .into(),
             node,
         ));
     }
