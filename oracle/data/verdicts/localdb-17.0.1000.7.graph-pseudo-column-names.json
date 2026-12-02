@@ -1,0 +1,11 @@
+{
+"meta": {"mode":"PARSEONLY","engine":{"product_version":"17.0.1000.7","product_level":"RTM","edition":"Express Edition (64-bit)","platform":"Windows","collation":"SQL_Latin1_General_CP1_CI_AS"},"session_set":{"quoted_identifier":1,"ansi_nulls":1,"ansi_padding":1,"ansi_warnings":1,"arithabort":0,"concat_null_yields_null":1},"levels":[100,110,120,130,140,150,160,170],"cases_sha256":"9b4d28bc9de9e6bbe150d6b83076e281b9600d540e2ef481b365af0dbcc5a6a1","runner":"oracle/runners/ParseOnly (C#, Microsoft.Data.SqlClient)","runner_sha256":"9c73f0dade20221ac4ef5cbae58ca2f0007afeeabd896548c21ea7cf0232f180","observed_utc":"2026-12-02"},
+"verdicts": {
+  "graph-pseudo-column-names/node-id": {"100":[],"110":[],"120":[],"130":[],"140":[],"150":[],"160":[],"170":[]},
+  "graph-pseudo-column-names/from-to-id": {"100":[],"110":[],"120":[],"130":[],"140":[],"150":[],"160":[],"170":[]},
+  "graph-pseudo-column-names/nodeid-where": {"100":[126],"110":[126],"120":[126],"130":[126],"140":[126],"150":[126],"160":[126],"170":[126]},
+  "graph-pseudo-column-names/nodeid-select": {"100":[126],"110":[126],"120":[126],"130":[126],"140":[126],"150":[126],"160":[126],"170":[126]},
+  "graph-pseudo-column-names/fromid-toid": {"100":[126],"110":[126],"120":[126],"130":[126],"140":[126],"150":[126],"160":[126],"170":[126]},
+  "graph-pseudo-column-names/edgeid": {"100":[126],"110":[126],"120":[126],"130":[126],"140":[126],"150":[126],"160":[126],"170":[126]}
+}
+}

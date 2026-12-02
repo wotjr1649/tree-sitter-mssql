@@ -2,7 +2,7 @@
 
 ## Current oracle status
 
-The replay covers 11,337 sources and 22,674 session/case pairs. All 16,154
+The replay covers 11,359 sources and 22,718 session/case pairs. All 16,176
 engine-accepted pairs pass tree-check. The [rejected-clean ledger](../oracle/data/rejected-clean.json)
 contains 449 pairs (192 ON, 257 OFF): context 115, environment 294, version 36 and runner 4.
 There are zero entries classified as `gap`. The #87 history records one incremental difference.
@@ -124,6 +124,11 @@ rejected neighbours on LocalDB 17.0.1000.7 at levels 100–170 in both sessions.
 | `SET STATISTICS IO, TIME ON` and other lists of `IO`, `TIME`, `PROFILE` and `XML` | error tree | parses; `query-set-statistics` rejects another name, a delimited name, a missing `ON`/`OFF` and a list after any other option (Msg 195, 102); `SET STATISTICS FOO ON` and `SET STATISTICS [IO] ON` were clean before | `set-declare-native/statistics-*` |
 | `DECLARE @v type [NOT] NULL [= value]` in a natively compiled procedure, function or trigger | error tree | parses; `query-declare-nullability` rejects it outside a natively compiled module (Msg 102) and `NOT NULL` without a value (Msg 10795) | `set-declare-native/declare-*` |
 | A natively compiled inline table-valued function, `RETURNS TABLE WITH NATIVE_COMPILATION, SCHEMABINDING AS RETURN …` | `query-native-atomic` rejected it | clean | `set-declare-native/function-native-inline*` |
+| Empty entries in the `WITH` list of `CREATE EXTERNAL DATA SOURCE` and `CREATE EXTERNAL FILE FORMAT`: `WITH (LOCATION = 'x',)`, `WITH (, TYPE = BLOB_STORAGE,, LOCATION = 'x')`, `WITH ()` | error tree | parses; other option lists keep rejecting a trailing comma | `external-empty-options/*` |
+| `$nodeid`, `$fromid`, `$toid`, `$edgeid` (not graph pseudo-columns; Msg 126) | error tree | unchanged: SQL Server rejects them. `$node_id`, `$from_id` and `$to_id` parse | `graph-pseudo-column-names/*` |
+
+SQL Server also skips empty entries in the `WITH` list of `CREATE EXTERNAL TABLE` and in a file
+format's `FORMAT_OPTIONS (…)`; those still parse to an error tree.
 
 ### Remaining after the 2.8.0 review
 

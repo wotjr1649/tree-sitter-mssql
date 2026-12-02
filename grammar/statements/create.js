@@ -750,7 +750,7 @@ export default {
       $.keyword_data,
       $.keyword_source,
       field('name', $.identifier),
-      $.with_options,
+      alias($._external_with_options, $.with_options),
     ),
 
   // CREATE EXTERNAL FILE FORMAT name WITH (FORMAT_TYPE = ..., FORMAT_OPTIONS (...))
@@ -761,8 +761,20 @@ export default {
       $.keyword_file,
       $.keyword_format,
       field('name', $.identifier),
-      $.with_options,
+      alias($._external_with_options, $.with_options),
     ),
+
+  // SQL Server skips empty entries in these two WITH lists (`WITH (LOCATION = 'x',)`,
+  // `WITH (, TYPE = BLOB_STORAGE,, LOCATION = 'x')`, `WITH ()`), not in other option lists.
+  _external_with_options: ($) =>
+    seq(
+      $.keyword_with,
+      '(',
+      optional($._commas),
+      optional(seq($.option, repeat(seq($._commas, $.option)), optional($._commas))),
+      ')',
+    ),
+  _commas: (_) => repeat1(','),
 
   // CREATE STATISTICS name ON table (column [, ...]) [WHERE predicate] [WITH option [, ...]]
   // WITH SAMPLE 5 PERCENT, FULLSCAN, NORECOMPUTE are the bare option list.
