@@ -2043,3 +2043,85 @@ CREATE FUNCTION dbo.f (@a int) RETURNS int WITH NATIVE_COMPILATION, SCHEMABINDIN
 ---
 
 (program (batch (statement (create_function (keyword_create) (keyword_function) (object_reference (identifier) (identifier)) (function_arguments (function_argument (identifier) (keyword_int))) (keyword_returns) (keyword_int) (function_options (keyword_with) (function_option (keyword_native_compilation)) (function_option (keyword_schemabinding)) (function_option (keyword_returns) (keyword_null) (keyword_on) (keyword_null) (keyword_input))) (function_body (keyword_as) (keyword_begin) (atomic_clause (keyword_atomic) (keyword_with) (atomic_option (keyword_transaction) (keyword_isolation) (keyword_level) (keyword_snapshot)) (atomic_option (option (identifier) (literal)))) (statement (return_statement (keyword_return) (field (identifier)))) (keyword_end))))))
+
+================================================================================
+SET STATISTICS with several options
+================================================================================
+
+SET STATISTICS IO, TIME ON;
+
+--------------------------------------------------------------------------------
+
+(program
+  (batch
+    (statement
+      (set_statement
+        (keyword_set)
+        (object_reference
+          (identifier))
+        (field
+          (identifier))
+        (field
+          (identifier))
+        (keyword_on)))))
+
+================================================================================
+DECLARE with NOT NULL in a natively compiled procedure
+================================================================================
+
+CREATE PROCEDURE dbo.p
+WITH NATIVE_COMPILATION, SCHEMABINDING
+AS BEGIN ATOMIC WITH (TRANSACTION ISOLATION LEVEL = SNAPSHOT, LANGUAGE = N'us_english')
+    DECLARE @at datetime2 NOT NULL = SYSDATETIME(), @n int NULL;
+END;
+
+--------------------------------------------------------------------------------
+
+(program
+  (batch
+    (statement
+      (create_procedure
+        (keyword_create)
+        (keyword_procedure)
+        (object_reference
+          (identifier)
+          (identifier))
+        (procedure_options
+          (keyword_with)
+          (procedure_option
+            (keyword_native_compilation))
+          (procedure_option
+            (keyword_schemabinding)))
+        (procedure_body
+          (keyword_as)
+          (block
+            (keyword_begin)
+            (atomic_clause
+              (keyword_atomic)
+              (keyword_with)
+              (atomic_option
+                (keyword_transaction)
+                (keyword_isolation)
+                (keyword_level)
+                (keyword_snapshot))
+              (atomic_option
+                (option
+                  (identifier)
+                  (literal))))
+            (statement
+              (var_declarations
+                (keyword_declare)
+                (var_declaration
+                  (identifier)
+                  (datetime2
+                    (keyword_datetime2))
+                  (keyword_not)
+                  (keyword_null)
+                  (invocation
+                    (object_reference
+                      (identifier))))
+                (var_declaration
+                  (identifier)
+                  (keyword_int)
+                  (keyword_null))))
+            (keyword_end)))))))
