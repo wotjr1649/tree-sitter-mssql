@@ -1,6 +1,7 @@
 # ADR-0005: Deliver the grammar and the constraint layer to CGO-free Go consumers
 
-- Status: accepted (owner decision, 2026-11-16)
+- Status: accepted (owner decision, 2026-11-16); decisions 1 and 2 superseded by
+  [ADR-0008](ADR-0008-rust-consumers.md)
 - Date: 2026-11-16
 - Amends: ADR-0002 §6 (runtime milestone)
 

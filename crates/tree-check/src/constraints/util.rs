@@ -69,15 +69,11 @@ impl<'tree> SyntaxNode<'tree> for Node<'tree> {
 
 pub(super) fn string_literal(node: Node, source: &[u8]) -> bool {
     let text = &source[node.byte_range()];
-    node.kind() == "literal"
-        && (text.starts_with(b"'") || text.starts_with(b"N'") || text.starts_with(b"n'"))
+    node.kind() == "literal" && (text.starts_with(b"'") || text.starts_with(b"N'"))
 }
 
 pub(super) fn empty_string(node: Node, source: &[u8]) -> bool {
-    matches!(
-        &source[node.byte_range()],
-        b"''" | b"N''" | b"n''" | b"\"\""
-    )
+    matches!(&source[node.byte_range()], b"''" | b"N''" | b"\"\"")
 }
 
 pub(super) fn integer_literal(node: Node, source: &[u8]) -> bool {

@@ -750,7 +750,7 @@ export default {
       $.keyword_data,
       $.keyword_source,
       field('name', $.identifier),
-      $.with_options,
+      alias($._external_with_options, $.with_options),
     ),
 
   // CREATE EXTERNAL FILE FORMAT name WITH (FORMAT_TYPE = ..., FORMAT_OPTIONS (...))
@@ -761,8 +761,20 @@ export default {
       $.keyword_file,
       $.keyword_format,
       field('name', $.identifier),
-      $.with_options,
+      alias($._external_with_options, $.with_options),
     ),
+
+  // SQL Server skips empty entries in these two WITH lists (`WITH (LOCATION = 'x',)`,
+  // `WITH (, TYPE = BLOB_STORAGE,, LOCATION = 'x')`, `WITH ()`), not in other option lists.
+  _external_with_options: ($) =>
+    seq(
+      $.keyword_with,
+      '(',
+      optional($._commas),
+      optional(seq($.option, repeat(seq($._commas, $.option)), optional($._commas))),
+      ')',
+    ),
+  _commas: (_) => repeat1(','),
 
   // CREATE STATISTICS name ON table (column [, ...]) [WHERE predicate] [WITH option [, ...]]
   // WITH SAMPLE 5 PERCENT, FULLSCAN, NORECOMPUTE are the bare option list.
@@ -835,7 +847,7 @@ export default {
           wrapped_in_parenthesis(
             repeat(
               choice(
-                seq($.keyword_set, comma_list($.option, true)),
+                seq($.keyword_set, comma_list($._event_session_option, true)),
                 seq($.keyword_action, paren_list($.object_reference, true)),
                 $.where,
               ),
@@ -850,9 +862,27 @@ export default {
     prec.right(
       seq(
         field('name', $.object_reference),
-        optional(wrapped_in_parenthesis(seq($.keyword_set, comma_list($.option, true)))),
+        optional(
+          wrapped_in_parenthesis(seq($.keyword_set, comma_list($._event_session_option, true))),
+        ),
       ),
     ),
+
+  // An event or target attribute value may be negative and in any number of parentheses:
+  // `collect_statement=(1)`, `max_file_size=((50))`, `source_type=-1`. tree-check rejects
+  // the values SQL Server rejects, such as NULL or a unit.
+  _event_session_option: ($) => choice($.option, alias($._event_session_wrapped_option, $.option)),
+  _event_session_wrapped_option: ($) =>
+    seq(
+      field('name', $.identifier),
+      '=',
+      choice(seq('-', field('value', $.literal)), $._event_session_wrapped_value),
+    ),
+  _event_session_wrapped_value: ($) =>
+    wrapped_in_parenthesis(
+      choice(seq(optional('-'), field('value', $.literal)), $._event_session_wrapped_value),
+    ),
+
   create_aggregate: ($) =>
     seq(
       $.keyword_create,

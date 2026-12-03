@@ -64,6 +64,7 @@ fn check_syntax(tree: &Tree, source: &[u8]) -> Vec<Violation> {
                 query_exec(node, &mut out);
                 exec_output_requires_at(node, &mut out);
                 exec_output_variable(node, source, &mut out);
+                exec_dynamic_string(node, source, &mut out);
             }
             "keyword_collate" => {
                 collation_name(node, source, &mut out);
@@ -197,6 +198,10 @@ fn check_syntax(tree: &Tree, source: &[u8]) -> Vec<Violation> {
             "set_statement" => {
                 query_cursor(node, source, &mut out);
                 query_offsets(node, source, &mut out);
+                query_statistics(node, source, &mut out);
+            }
+            "var_declaration" => {
+                query_declare_nullability(node, &mut out);
             }
             "atomic_clause" => {
                 query_atomic(node, source, &mut out);
@@ -260,6 +265,12 @@ fn check_syntax(tree: &Tree, source: &[u8]) -> Vec<Violation> {
             }
             "query_specification" => {
                 select_into_scope(node, &mut out);
+            }
+            "relation" | "apply_join" => {
+                query_legacy_call(node, source, &mut out);
+            }
+            "event_session_event" | "event_session_target" => {
+                event_session_values(node, source, &mut out);
             }
             "set_operation" => {
                 nested_set_clauses(node, &context, &mut out);

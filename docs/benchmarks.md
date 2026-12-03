@@ -88,7 +88,8 @@ imports. The private corpus's verdicts come from LocalDB 17.0.1000.7, levels 100
 verdict file's `cases_sha256` was checked against the exact files measured.
 
 **Commands** (the benchmark program and scripts are not yet part of this repository; they are plain Cargo and Node
-scripts around the commands below):
+scripts around the commands below; the oracle replay and WASM scripts named here were removed by ADR-0008 and remain
+in the history up to v2.8.0):
 
 ```sh
 CFLAGS=-O2 cargo build --release            # per subject, in its own checkout and target directory
@@ -667,7 +668,8 @@ Both CST changes are MAJOR.
 
 ## CI instruction counts
 
-The [Parse benchmark workflow](../.github/workflows/parse-bench.yml) builds each ref's committed `src/parser.c`
+ADR-0008 removed this workflow and `scripts/parse-bench.*`; they remain in the history up to v2.8.0 and this
+section records their method. The `Parse benchmark` workflow built each ref's committed `src/parser.c`
 and `src/scanner.c` with GCC `-O2` and the same tree-sitter C runtime. It verifies the SHA-256 of the archive
 for tree-sitter 0.27.2, which matches the tree-check runtime pin. Every ref uses the same inputs from the
 v2.2.0 commit `0c7d477`.
@@ -684,7 +686,7 @@ midpoint, then counts the tree edit and reparse. File I/O, initial parses for th
 cleanup are outside the counted region. Every input contributes, including error trees. The oracle set
 supplies SQL text once per case. Engine verdicts and tree-check's session and constraint checks are outside
 this measurement. Use counts from the same run to compare refs, because the runner image, GCC, Valgrind, and
-system libraries can change between runs. See [development](development.md#performance-and-fuzzing) for usage.
+system libraries can change between runs.
 
 ## Limits of these measurements
 

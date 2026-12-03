@@ -594,8 +594,9 @@ export default {
   // The sign follows the currency symbol; `$action` remains an identifier.
   _money: (_) => /\$[+-]?\d+(,\d{3})*(\.\d+)?/,
   // Character string, optionally with the N prefix for nvarchar. A quote
-  // inside the string is doubled; there is no backslash escaping.
-  _single_quote_string: (_) => /[nN]?'([^']|'')*'/,
+  // inside the string is doubled; there is no backslash escaping. Only an upper-case N is a
+  // prefix: SQL Server reads `n'x'` as the name n followed by a string (exec-dynamic-sql probes).
+  _single_quote_string: (_) => /N?'([^']|'')*'/,
   _natural_number: (_) => /\d+/,
   // Decimal integers and hexadecimal binary literals (`0x4D5A`, `0x`).
   _integer: (_) => /(0[xX][0-9A-Fa-f]*(\\\r?\n[0-9A-Fa-f]+)*)|(\d+)/,

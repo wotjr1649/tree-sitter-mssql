@@ -1,11 +1,11 @@
 {
-  "parser_c_bytes": 27466715,
-  "state_count": 13442,
-  "large_state_count": 4384,
-  "symbol_count": 1381,
+  "parser_c_bytes": 27764842,
+  "state_count": 13610,
+  "large_state_count": 4437,
+  "symbol_count": 1389,
   "token_count": 628,
   "field_count": 77,
-  "production_id_count": 365,
-  "field_map_entries": 650,
-  "inherited_field_map_entries": 259
+  "production_id_count": 372,
+  "field_map_entries": 653,
+  "inherited_field_map_entries": 260
 }

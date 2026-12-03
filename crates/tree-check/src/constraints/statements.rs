@@ -57,6 +57,79 @@ pub(super) fn exec_output_requires_at(statement: Node, out: &mut Vec<Violation>)
     }
 }
 
+/// `EXEC ( string [, value ...] ) [AS …] [AT server]`. SQL Server 2025 LocalDB 17.0.1000.7, levels
+/// 100-170 (exec-dynamic-sql probes): the string is string literals and variables joined by `+`;
+/// further values need AT, and each is a literal, a variable, DEFAULT or a negative number. A call,
+/// a number or NULL in the string, parentheses, COLLATE, CASE, a subquery, a member of a variable
+/// and an expression value are Msg 102 or 156.
+pub(super) fn exec_dynamic_string(statement: Node, source: &[u8], out: &mut Vec<Violation>) {
+    fn variable(n: Node, source: &[u8]) -> bool {
+        n.kind() == "field"
+            && n.syntax_named_child_count() == 1
+            && source[n.byte_range()].starts_with(b"@")
+    }
+    fn string(n: Node, source: &[u8]) -> bool {
+        match n.kind() {
+            "literal" => {
+                n.named_child_count() == 0
+                    && matches!(source[n.byte_range()].first(), Some(b'\'' | b'N'))
+            }
+            "binary_expression" => {
+                n.syntax_child(1).is_some_and(|o| o.kind() == "+")
+                    && n.child_by_field_name("left")
+                        .is_some_and(|l| string(l, source))
+                    && n.child_by_field_name("right")
+                        .is_some_and(|r| string(r, source))
+            }
+            // A double-quoted string depends on the session; quoted_string_argument judges it.
+            _ => variable(n, source) || source[n.byte_range()].starts_with(b"\""),
+        }
+    }
+    let value = |n: Node| match n.kind() {
+        "literal" => true,
+        "unary_expression" => {
+            n.syntax_child(0).is_some_and(|o| o.kind() == "-")
+                && n.child_by_field_name("operand").is_some_and(|v| {
+                    let text = &source[v.byte_range()];
+                    v.kind() == "literal"
+                        && matches!(text.first(), Some(b'0'..=b'9' | b'.' | b'$'))
+                        && !text.starts_with(b"0x")
+                        && !text.starts_with(b"0X")
+                })
+        }
+        _ => variable(n, source) || upper_text(n, source) == "DEFAULT",
+    };
+    let mut cursor = statement.walk();
+    let children: Vec<Node> = statement.syntax_children(&mut cursor).collect();
+    if children.get(1).is_none_or(|n| n.kind() != "(") {
+        return;
+    }
+    let close = children
+        .iter()
+        .position(|n| n.kind() == ")")
+        .unwrap_or(children.len());
+    let values: Vec<Node> = children[2..close]
+        .iter()
+        .filter(|n| n.is_named() && !matches!(n.kind(), "keyword_output" | "keyword_out"))
+        .copied()
+        .collect();
+    // A value marked OUTPUT without AT is exec_output_requires_at's to report.
+    let at = children
+        .iter()
+        .any(|n| matches!(n.kind(), "keyword_at" | "keyword_output" | "keyword_out"));
+    let valid = values.first().is_some_and(|n| string(*n, source))
+        && (at || values.len() == 1)
+        && values.iter().skip(1).all(|n| value(*n));
+    if !valid {
+        out.push(violation(
+            "exec-dynamic-string",
+            "EXEC ( … ) takes strings and variables joined by +, and plain values only with AT"
+                .into(),
+            statement,
+        ));
+    }
+}
+
 /// OUTPUT or OUT must mark a local variable (`@v`, not `@@v`), in a procedure call's arguments and in
 /// `EXEC ( ... ) AT`. Evidence: SQL Server 2025 LocalDB 17.0.1000.7, levels 100-170: Msg 179 for an
 /// integer, a string, DEFAULT, a system variable or a bare name marked OUTPUT (positional and named),

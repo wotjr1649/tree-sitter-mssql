@@ -1894,3 +1894,32 @@ CREATE ENDPOINT ep AS TCP (LISTENER_PORT = 1434, LISTENER_IP = (10.0)) FOR TSQL 
 --------------------------------------------------------------------------------
 
 (program (batch (statement (create_endpoint (keyword_create) (keyword_endpoint) name: (identifier) (endpoint_transport (keyword_as) (identifier) (option name: (identifier) value: (literal)) (option name: (identifier) value: (literal))) (endpoint_payload (keyword_for) type: (identifier))))))
+
+================================================================================
+External data source WITH list with empty entries
+================================================================================
+
+CREATE EXTERNAL DATA SOURCE blob
+WITH (, TYPE = BLOB_STORAGE,
+      LOCATION = 'https://example.blob.core.windows.net/container',
+);
+
+--------------------------------------------------------------------------------
+
+(program
+  (batch
+    (statement
+      (create_external_data_source
+        (keyword_create)
+        (keyword_external)
+        (keyword_data)
+        (keyword_source)
+        (identifier)
+        (with_options
+          (keyword_with)
+          (option
+            (identifier)
+            (identifier))
+          (option
+            (identifier)
+            (literal)))))))
