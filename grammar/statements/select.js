@@ -385,6 +385,10 @@ export default {
       choice(
         $.subquery,
         $.invocation,
+        // `FROM ::fn_trace_gettable(...)`: the pre-2005 call of a system table-valued function.
+        // tree-check keeps the name to one undelimited part and rejects the clauses SQL Server
+        // rejects after it.
+        seq('::', $.invocation),
         $.object_reference,
         wrapped_in_parenthesis($.values),
         // DML OUTPUT row sources belong to INSERT; the constraint layer checks scope and OUTPUT.
@@ -595,6 +599,7 @@ export default {
         choice(
           $.subquery,
           seq($.invocation, optional($.openjson_schema)),
+          seq('::', $.invocation),
           wrapped_in_parenthesis($.values),
         ),
         aliased_with_columns($),

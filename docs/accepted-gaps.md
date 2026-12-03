@@ -2,9 +2,9 @@
 
 ## Current oracle status
 
-The replay covers 11,226 sources and 22,452 session/case pairs. All 16,052
+The replay covers 11,425 sources and 22,850 session/case pairs. All 16,226
 engine-accepted pairs pass tree-check. The [rejected-clean ledger](../oracle/data/rejected-clean.json)
-contains 445 pairs (190 ON, 255 OFF): context 111, environment 294, version 36 and runner 4.
+contains 449 pairs (192 ON, 257 OFF): context 115, environment 294, version 36 and runner 4.
 There are zero entries classified as `gap`. The #87 history records one incremental difference.
 
 The four runner entries cover two sources in both sessions. The PARSEONLY guard excludes one
@@ -35,6 +35,12 @@ observations are classified separately with their measured reason. The grammar s
 consumers needing the validation results must also use the constraint layer (ADR-0003).
 
 ## Under-acceptance and unmeasured syntax
+
+A NUL character (U+0000) inside a string literal ends the token for tree-sitter, so
+`SELECT 'a<NUL>b'` parses to an error tree. SQL Server accepts it (LocalDB 17.0.1000.7, level 170,
+QUOTED_IDENTIFIER ON); a NUL between tokens is a separator for both (`metamorphic-whitespace`).
+The case is not an oracle probe because the replay refuses an engine-accepted error tree.
+
 
 The forms below pass LocalDB 17.0.1000.7 PARSEONLY at levels 100–170 with QUOTED_IDENTIFIER ON
 and OFF (`TRY_CONVERT` from level 110) and still parse to an error tree. The replay refuses an
@@ -111,6 +117,27 @@ Delimited type names follow the engine's resolution: `[char ]`, `[decimal ]` and
 with trailing spaces, `[character ]`, `[dec ]` and `[time ]` do not. VECTOR base-type names are not
 judged: `float64` and `int` give Msg 195 in the default configuration and depend on preview
 settings, like the `environment` entries of the rejected-clean ledger.
+
+### Resolved after 2.8.0
+
+The 2026-12-02 review of public T-SQL found these forms. The probes record them with their
+rejected neighbours on LocalDB 17.0.1000.7 at levels 100–170 in both sessions.
+
+| Form | Before | Now | Probes |
+| --- | --- | --- | --- |
+| `FROM ::fn_name(...)`, the pre-2005 call of a system table-valued function, in `FROM`, `JOIN` and `APPLY` | error tree | parses; `query-legacy-call` rejects a schema or delimited name, a column alias list, `FOR SYSTEM_TIME`, a table hint and `TABLESAMPLE` (Msg 102, 156, 319). A name that is not a system function (Msg 195) is `context` | `legacy-system-functions/*` |
+| Extended Events attribute values in parentheses or negative: `ADD EVENT e (SET collect_statement = (1))`, `ADD TARGET t (SET max_file_size = (50))`, `source_type = -1` | error tree | parses; `event-session-value` rejects a name, `NULL`, `DEFAULT`, `ON`, a unit, money, an ODBC escape and a negative string or binary value (Msg 102, 156); the name, unit and `NULL` forms were clean before | `event-session-values/*` |
+| `SET STATISTICS IO, TIME ON` and other lists of `IO`, `TIME`, `PROFILE` and `XML` | error tree | parses; `query-set-statistics` rejects another name, a delimited name, a missing `ON`/`OFF` and a list after any other option (Msg 195, 102); `SET STATISTICS FOO ON` and `SET STATISTICS [IO] ON` were clean before | `set-declare-native/statistics-*` |
+| `DECLARE @v type [NOT] NULL [= value]` in a natively compiled procedure, function or trigger | error tree | parses; `query-declare-nullability` rejects it outside a natively compiled module (Msg 102) and `NOT NULL` without a value (Msg 10795) | `set-declare-native/declare-*` |
+| A natively compiled inline table-valued function, `RETURNS TABLE WITH NATIVE_COMPILATION, SCHEMABINDING AS RETURN …` | `query-native-atomic` rejected it | clean | `set-declare-native/function-native-inline*` |
+| Empty entries in the `WITH` list of `CREATE EXTERNAL DATA SOURCE` and `CREATE EXTERNAL FILE FORMAT`: `WITH (LOCATION = 'x',)`, `WITH (, TYPE = BLOB_STORAGE,, LOCATION = 'x')`, `WITH ()` | error tree | parses; other option lists keep rejecting a trailing comma | `external-empty-options/*` |
+| `$nodeid`, `$fromid`, `$toid`, `$edgeid` (not graph pseudo-columns; Msg 126) | error tree | unchanged: SQL Server rejects them. `$node_id`, `$from_id` and `$to_id` parse | `graph-pseudo-column-names/*` |
+| A function call, number, `NULL`, parentheses, `COLLATE`, `CASE`, a subquery or a member of a variable in `EXEC ( … )`; a second value without `AT`; an expression or parenthesized value passed with `AT` | clean | `exec-dynamic-string` rejects them (Msg 102, 156) | `exec-dynamic-sql/*` |
+| Lower-case `n'…'` (`exec(n'select 1')`, `= n'a'`) | clean, read as a Unicode string | the lexer takes only `N` as the prefix; `n'abc'` is a name and a string, which SQL Server rejects where that shape cannot occur (Msg 102, 128, 156) and reads as a column alias in `SELECT n'abc'` | `exec-dynamic-sql/lowercase-n-*` |
+| `EXEC ( … ) AT DATA_SOURCE` (a linked server named DATA_SOURCE), `EXEC ( … ) [AT server] WITH RESULT SETS …`, and `DEFAULT` passed with `AT` | error tree, or `gap-reserved-name` for `DEFAULT` | clean | `exec-dynamic-sql/at-*`, `exec-dynamic-sql/result-sets-*` |
+
+SQL Server also skips empty entries in the `WITH` list of `CREATE EXTERNAL TABLE` and in a file
+format's `FORMAT_OPTIONS (…)`; those still parse to an error tree.
 
 ### Remaining after the 2.8.0 review
 

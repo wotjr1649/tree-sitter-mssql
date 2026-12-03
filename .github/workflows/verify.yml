@@ -14,12 +14,12 @@
 #                      a missing node kind or corpus case, lint and format-check
 #                      the grammar JavaScript, run the tree-sitter corpus
 #                      and highlight tests, parse every fixture and fail on
-#                      any ERROR/MISSING/zero-width node, build and test the
-#                      Rust binding, build and test the Node binding,
-#                      validate the PR title, scan for secrets, and lint
-#                      workflow/YAML files. A final aggregate job rolls
-#                      every check up into a single `Verify` status for
-#                      branch rulesets to require.
+#                      any ERROR/MISSING/zero-width node, run the Rust tests
+#                      (including the SQL Server oracle replay) on Linux,
+#                      Windows and macOS, validate the PR title, scan for
+#                      secrets, and lint workflow/YAML files. A final
+#                      aggregate job rolls every check up into a single
+#                      `Verify` status for branch rulesets to require.
 # =============================================================================
 
 name: Verify
@@ -144,33 +144,13 @@ jobs:
         with:
           toolchain: 1.100.0
           components: rustfmt, clippy
-          targets: wasm32-wasip1
 
       - name: Cache cargo registry and build artifacts
         uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
 
-      - name: Cache pinned wasi-sdk
-        id: cache-wasi-sdk
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ${{ runner.temp }}/wasi-sdk-34.0-x86_64-linux
-          key: wasi-sdk-34.0-linux-x64-b761e3a0721d
-
-      - name: Fetch and verify wasi-sdk 34.0
-        if: steps.cache-wasi-sdk.outputs.cache-hit != 'true'
-        run: |
-          set -euo pipefail
-          archive="$RUNNER_TEMP/wasi-sdk.tar.gz"
-          url=$(node -p "JSON.parse(require('fs').readFileSync('crates/tree-check/wasm-pins.json')).wasiSDKArchives['linux-x64'].url")
-          sha=$(node -p "JSON.parse(require('fs').readFileSync('crates/tree-check/wasm-pins.json')).wasiSDKArchives['linux-x64'].sha256")
-          curl -sSfL --retry 3 -o "$archive" "$url"
-          printf '%s  %s\n' "$sha" "$archive" | sha256sum --check -
-          tar -xzf "$archive" -C "$RUNNER_TEMP"
-          rm "$archive"
-
       - name: Check the CLI and ABI pins
         # The CLI pin is package.json devDependencies.tree-sitter-cli; the lockfile and allowScripts repeat it.
-        # Runs before npm install, which would rewrite a stale package-lock.json in this checkout.
+        # Runs before npm ci, which would refuse a stale package-lock.json with a less specific message.
         run: |
           set -euo pipefail
           pin=$(node -p 'require("./package.json").devDependencies["tree-sitter-cli"]')
@@ -184,12 +164,12 @@ jobs:
           [[ "$abi" =~ ^[0-9]+$ ]] || { echo "::error::ci/tree-sitter-abi.txt must hold one integer, not '${abi}'"; exit 1; }
 
       - name: Install the pinned tree-sitter CLI and the lint/format devDependencies
-        # A bare `npm install` here would also run this package's own
-        # "install": "node-gyp-build" lifecycle script and fail without
-        # MSVC; --ignore-scripts installs the declared devDependencies
+        # A bare `npm ci` here would also run this package's own
+        # "install": "node-gyp-build" lifecycle script and build the Node
+        # addon; --ignore-scripts installs the locked devDependencies
         # (tree-sitter-cli, oxlint, oxfmt) without running any of them.
         run: |
-          npm install --ignore-scripts
+          npm ci --ignore-scripts
           # --ignore-scripts skips the CLI's binary download; run only that
           # package's install script so every later step uses this one binary.
           npm rebuild tree-sitter-cli
@@ -282,37 +262,14 @@ jobs:
         # ERROR, MISSING, zero-width nodes, root range); the CLI summary can miss these.
         run: cargo run --quiet --locked --manifest-path crates/tree-check/Cargo.toml -- test/fixtures/*.sql
 
-      - name: Replay the SQL Server oracle against the committed baseline
-        # Judges oracle/data/kit cases with tree-check, compares incremental and fresh parses over the
-        # edit histories, and fails on any change from oracle/data/expected.json (see oracle/README.md).
-        run: node scripts/oracle-replay.mjs --tree-check target/debug/tree-check
-
       - name: Comments, keyword case and whitespace must preserve every oracle and fixture verdict
         run: |
           node scripts/comment-mutate.mjs --tree-check target/debug/tree-check --axes comment,case,whitespace --quoted-identifier on
           node scripts/comment-mutate.mjs --tree-check target/debug/tree-check --axes comment,case,whitespace --quoted-identifier off
 
-      - name: Build the pinned WASM reactor and check all oracle/fixture verdicts
-        env:
-          WASI_SDK_PATH: ${{ runner.temp }}/wasi-sdk-34.0-x86_64-linux
-        run: |
-          node scripts/tree-check-wasm-build.mjs
-          node scripts/tree-check-wasm-parity.mjs --wasm target/wasm32-wasip1/release/tree_check.reactor.wasm --tree-check target/debug/tree-check
-
       - name: Check the generated parser cost against test/parser-cost.json
         # Fails on any change from the baseline; growth above 10 % needs an approved budget (ADR-0002).
         run: node scripts/parser-cost.mjs
-
-      - name: Report fixture parse performance
-        run: |
-          set -euo pipefail
-          stats=$(node_modules/tree-sitter-cli/tree-sitter parse --quiet --time --stat test/fixtures/*.sql 2>&1 | grep '^Total parses:')
-          parser_bytes=$(wc -c < src/parser.c)
-          {
-            echo "### Fixture parse performance"
-            echo "- ${stats}"
-            echo "- \`src/parser.c\`: ${parser_bytes} bytes"
-          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Check the imported grammar-kit queries against their recorded captures
         # ADR-0004: grammar-kit's T-SQL queries, run on oracle sources (test/queries/kit/README.md).
@@ -329,36 +286,43 @@ jobs:
       - name: Clippy
         run: cargo clippy --all-targets -- -D warnings
 
-      - name: Cargo build & test
-        run: cargo test
-
-      - name: tree-check format, clippy and tests
+      - name: tree-check format and clippy
         run: |
           cargo fmt --check --manifest-path crates/tree-check/Cargo.toml
           cargo clippy --locked --all-targets --manifest-path crates/tree-check/Cargo.toml -- -D warnings
-          cargo test --locked --manifest-path crates/tree-check/Cargo.toml
 
-  node-binding:
-    name: Node binding build/test
+  rust:
+    name: Rust tests (${{ matrix.os }})
     if: github.event.pull_request.draft != true
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
     permissions:
       contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-latest, macos-15]
+    env:
+      CARGO_TARGET_DIR: target
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: Set up Node.js
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@4360b52568e2003a75bf9bc1d59f33a8e3fc893c # action pin shared with the verify job
         with:
-          node-version-file: .nvmrc
+          toolchain: 1.100.0
 
-      - name: Install dependencies and build the native addon
-        run: npm install
+      - name: Cache cargo registry and build artifacts
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
 
-      - name: Run the Node binding tests
-        run: npm test
+      - name: Test the grammar crate
+        run: cargo test
+
+      - name: Test tree-check, including the SQL Server oracle replay
+        # tests/oracle_replay.rs judges every oracle case under its recorded sessions, compares incremental
+        # and fresh parses over the edit histories, and fails on any change from oracle/data/expected.json.
+        run: cargo test --locked --manifest-path crates/tree-check/Cargo.toml
 
   workflow-meta:
     name: Workflow and YAML checks
@@ -429,7 +393,7 @@ jobs:
   ci:
     # A dispatched run must report as `Verify` too, so a manual re-run satisfies the required check.
     name: ${{ github.event_name == 'push' && 'Verify (push)' || 'Verify' }}
-    needs: [verify, node-binding, secret-scanning, pr-title, workflow-meta]
+    needs: [verify, rust, secret-scanning, pr-title, workflow-meta]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5

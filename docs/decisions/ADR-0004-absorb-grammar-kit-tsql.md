@@ -6,7 +6,7 @@
 
 ## Context
 
-`tree-sitter-grammar-kit` (`D:\AIDEV\tree-sitter-grammar-kit`, MIT) built the first T-SQL verification assets:
+`tree-sitter-grammar-kit` (MIT) built the first T-SQL verification assets:
 
 - the 726 PARSEONLY cases and 353 edit histories this repository's oracle started from;
 - 640 route cases of realistic T-SQL;

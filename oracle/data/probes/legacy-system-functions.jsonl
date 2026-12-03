@@ -1,0 +1,30 @@
+{"id":"legacy-system-functions/from-list-extended-property","sha256":"9a5e5bf61e7e6b595cf7395570734b1491d455ce3863ea77cb5b724e46ee9d6c","source":"SELECT * FROM ::fn_listextendedproperty(N'MS_Description', N'schema', N'dbo', N'table', N'orders', NULL, NULL) AS p WHERE p.name IS NOT NULL;\n"}
+{"id":"legacy-system-functions/from-trace-default-argument","sha256":"76ea90a8ca686985650b9337bd30385c05118815867b2aaf0ffe653ac249d92e","source":"DECLARE @path nvarchar(260) = N'trace.trc';\nSELECT * FROM ::fn_trace_gettable(@path, default);\n"}
+{"id":"legacy-system-functions/from-alias","sha256":"40c5e81edadfc12164de30d5dd218bed1dca6510f9c9f8075e6ffac60886a242","source":"SELECT v.NumberReads FROM ::fn_virtualfilestats(1, 1) AS v;\n"}
+{"id":"legacy-system-functions/from-bare-alias","sha256":"c6563f1f6713bcf8899ba86ffdaaec0214ece39e333bcc36855166ca65ab8ec2","source":"SELECT f.name FROM ::fn_helpcollations() f;\n"}
+{"id":"legacy-system-functions/from-bracket-alias","sha256":"c722a07c79559854fcf4a79b6387d63001e167099ab17f20e66714c860dc82d4","source":"SELECT * FROM ::fn_helpcollations() AS [f];\n"}
+{"id":"legacy-system-functions/from-spaced","sha256":"87b60399f5ebcb43ee3ed29afabf8ddc1eafabde8a7dc1503841a5a3120cb363","source":"SELECT * FROM :: fn_helpcollations ( ) f;\n"}
+{"id":"legacy-system-functions/from-upper-case","sha256":"7062489ab58ea46c99d467f3a783bb2de51f7dcbee88eed2add28795ce7826d3","source":"SELECT * FROM ::FN_HELPCOLLATIONS();\n"}
+{"id":"legacy-system-functions/from-variable-argument","sha256":"9dcda49319e10322d890853e6208f1a10c278c045411ca436527c6e4d3e9bf61","source":"DECLARE @h varbinary(64);\nSELECT * FROM ::fn_get_sql(@h);\n"}
+{"id":"legacy-system-functions/join","sha256":"594c64e219d3636db4b670d7fab805d743b84928ccebe1d57674f4e2bd05ddb7","source":"SELECT * FROM sys.objects AS o JOIN ::fn_helpcollations() AS f ON 1 = 1;\n"}
+{"id":"legacy-system-functions/comma-join","sha256":"bd1db89353de7c881afc4a4701b05f27d790b16ce74cea2c94fb01c18557540c","source":"SELECT * FROM ::fn_helpcollations() AS f, ::fn_helpcollations() AS g;\n"}
+{"id":"legacy-system-functions/cross-apply","sha256":"4e9f51557b1da161802f0d3557248ce23d7a08dcfa016c24750cb42b6b279cb1","source":"SELECT * FROM sys.objects AS o CROSS APPLY ::fn_helpcollations() AS f;\n"}
+{"id":"legacy-system-functions/outer-apply","sha256":"d140981944126e1b189188254ef7d3db16b21c520880dfe8e548f47102b4e413","source":"SELECT * FROM ::fn_helpcollations() AS f OUTER APPLY ::fn_helpcollations() AS g;\n"}
+{"id":"legacy-system-functions/exists-subquery","sha256":"d78a84ab407741d3e9b20366cb687d25da011187bdde1f6b1ff535117283944b","source":"IF EXISTS (SELECT * FROM ::fn_helpcollations()) PRINT 1;\n"}
+{"id":"legacy-system-functions/pivot","sha256":"d13a01f62af02697d3146815157040cdb114210b5b978c4e74f46f45f5398c1d","source":"SELECT * FROM ::fn_helpcollations() AS f PIVOT (MAX(f.name) FOR f.description IN ([a])) AS p;\n"}
+{"id":"legacy-system-functions/scalar","sha256":"f57fa85db103326b4607c9f23d04c84badcbefcab21a95d585ccb2da1f45ff60","source":"SELECT ::fn_helpcollations();\n"}
+{"id":"legacy-system-functions/schema-name","sha256":"f4cdcba89d31368fd6b6d6d16624ec3842e4742dd7ffcee2ab8870cbd89eece3","source":"SELECT * FROM ::sys.fn_helpcollations();\n"}
+{"id":"legacy-system-functions/prefix-after-schema","sha256":"52f2e3ae66dac803ed6f5b15a4f4a4523d1d6f52177d059509bd352f2bc92990","source":"SELECT * FROM dbo.::fn_helpcollations();\n"}
+{"id":"legacy-system-functions/bracket-name","sha256":"d79eb8487f2eb6f1dacd36fdfc0b386a41928c2b54f3d652449da0702d28b64f","source":"SELECT * FROM ::[fn_helpcollations]();\n"}
+{"id":"legacy-system-functions/quoted-name","sha256":"b8b0e3eb55b27872ecedb05fe204e9c44c03634873d30057f3af0dc34dc7f9f7","source":"SELECT * FROM ::\"fn_helpcollations\"();\n"}
+{"id":"legacy-system-functions/no-arguments","sha256":"19241fcde05148f85226880f9c7599d79bad111536da4e6c13d82a61c797759c","source":"SELECT * FROM ::fn_helpcollations;\n"}
+{"id":"legacy-system-functions/parenthesized","sha256":"acb58ce37422621577eebb56ff42386e1abffecfba882701f6974e17e59d48ac","source":"SELECT * FROM (::fn_helpcollations()) AS f;\n"}
+{"id":"legacy-system-functions/column-aliases","sha256":"04548a61857b12b2e241983b7e9bc52a36473d6ef0aed48ec1de23ae05da6ce1","source":"SELECT * FROM ::fn_helpcollations() AS t(c, d);\n"}
+{"id":"legacy-system-functions/table-hint","sha256":"165b8038a7f3a6bc545288a60b355830bb9a66cc9e78780897fc358999cac7d2","source":"SELECT * FROM ::fn_helpcollations() WITH (NOLOCK);\n"}
+{"id":"legacy-system-functions/tablesample","sha256":"a8833b04c487d0cfe1be7753deebcb7fdc16cf09e1f310b76881d325cab76735","source":"SELECT * FROM ::fn_helpcollations() TABLESAMPLE (10 PERCENT);\n"}
+{"id":"legacy-system-functions/system-time","sha256":"5c97c9057c946287426d65b84fb334d877a759c2a7b962bd852720a3067417e8","source":"SELECT * FROM ::fn_helpcollations() FOR SYSTEM_TIME AS OF '2020-01-01';\n"}
+{"id":"legacy-system-functions/delete-target","sha256":"57cccb63f43b1a4b6d650c534b33ba3512052bb895cb3643fdbcae20130b41c6","source":"DELETE FROM ::fn_helpcollations();\n"}
+{"id":"legacy-system-functions/update-target","sha256":"7901279a4fb474c333f2a2465b41b9b9aef8b4c4cf0d6baad4f03ff5ecd9d2ac","source":"UPDATE ::fn_helpcollations() SET name = 1;\n"}
+{"id":"legacy-system-functions/insert-target","sha256":"61435974154b8308e332387e0f2c122189f85ec5734e6a4560f9f142bcefb6c7","source":"INSERT INTO ::fn_helpcollations() VALUES (1);\n"}
+{"id":"legacy-system-functions/user-function","sha256":"ef0f5634a0088715c6d1eb95c3c7d641727bfdf3686e260844378e7ded1cad82","source":"SELECT * FROM ::my_function(1);\n"}
+{"id":"legacy-system-functions/unknown-system-name","sha256":"3cf94149aaa83df30c2a64a41580133a322aa1b39cdc727b31b78dc11e162b42","source":"SELECT * FROM ::fn_no_such_function();\n"}

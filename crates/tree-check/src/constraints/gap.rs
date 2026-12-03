@@ -939,7 +939,10 @@ fn keyword_in_identifier(
                 })
         }
         ("field", "IDENTITYCOL" | "ROWGUIDCOL") => parent.child_by_field_name("name") == Some(node),
-        ("field", "DEFAULT") => grand.is_some_and(|n| n.kind() == "list"),
+        // A value passed by `EXEC ( … ) AT` may be DEFAULT; exec_dynamic_string checks its place.
+        ("field", "DEFAULT") => {
+            grand.is_some_and(|n| matches!(n.kind(), "list" | "execute_statement"))
+        }
         ("field", "DISTINCT") => grand.is_some_and(|n| {
             n.kind() == "unary_expression"
                 && n.child_by_field_name("operator")

@@ -1,6 +1,7 @@
 # ADR-0002: Verification model and workflow toward complete T-SQL support
 
-- Status: accepted (owner decisions, 2026-11-15)
+- Status: accepted (owner decisions, 2026-11-15); the WASM interface in the consequences superseded by
+  [ADR-0008](ADR-0008-rust-consumers.md)
 - Date: 2026-11-15
 
 ## Context

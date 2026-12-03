@@ -3,7 +3,15 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { applyEdit, checkPaths, isAccepted, readCases, sha256 } from './common.mjs';
+import {
+  applyEdit,
+  checkPaths,
+  isAccepted,
+  quotedIdentifier,
+  readCases,
+  sessionId,
+  sha256,
+} from './common.mjs';
 
 const line = (id, source, sha = sha256(source)) => JSON.stringify({ id, sha256: sha, source });
 
@@ -16,6 +24,15 @@ test('a case is accepted when any level has no error', () => {
   assert.equal(isAccepted({ 110: [102], 170: [] }), true);
   assert.equal(isAccepted({ 110: [102], 170: [156] }), false);
   assert.equal(isAccepted({ 110: 'UNSUPPORTED_CONTROL' }), false);
+});
+
+test('the session setting defaults to ON and keeps OFF case IDs apart', () => {
+  assert.equal(quotedIdentifier({}), 'on');
+  assert.equal(quotedIdentifier({ session_set: { quoted_identifier: 0 } }), 'off');
+  assert.equal(quotedIdentifier({ session_set: { quoted_identifier: 'OFF' } }), 'off');
+  assert.throws(() => quotedIdentifier({ session_set: { quoted_identifier: 'guess' } }), /unknown/);
+  assert.equal(sessionId('a', 'on'), 'a');
+  assert.equal(sessionId('a', 'off'), 'a@qi-off');
 });
 
 test('applyEdit replaces the first occurrence and refuses a missing target', () => {

@@ -172,7 +172,14 @@ export default {
   // initializer may be any expression (a function call is the common case).
   var_declaration: ($) =>
     choice(
-      seq($.identifier, optional($.keyword_as), $._type, optional(seq('=', $._expression))),
+      // NULL and NOT NULL are valid only in natively compiled modules (tree-check).
+      seq(
+        $.identifier,
+        optional($.keyword_as),
+        $._type,
+        optional(choice($.keyword_null, $._not_null)),
+        optional(seq('=', $._expression)),
+      ),
       seq(alias($._tsql_parameter, $.identifier), optional($.keyword_as), $.keyword_cursor),
     ),
 
@@ -621,7 +628,18 @@ export default {
             optional(
               seq($.keyword_as, choice($.keyword_user, $.keyword_login), '=', $._expression),
             ),
-            optional(seq($.keyword_at, optional($.keyword_data_source), $.identifier)),
+            // `AT DATA_SOURCE` alone names a linked server called DATA_SOURCE.
+            optional(
+              seq(
+                $.keyword_at,
+                choice(
+                  seq(optional($.keyword_data_source), $.identifier),
+                  alias($.keyword_data_source, $.identifier),
+                ),
+              ),
+            ),
+            // WITH RECOMPILE is Msg 102 here; RESULT SETS is accepted.
+            optional(seq($.keyword_with, $.exec_result_sets)),
           ),
         ),
       ),

@@ -24,6 +24,16 @@ export function readCases(text) {
   });
 }
 
+// Historical verdicts record SESSIONPROPERTY as 1/0; accept explicit names as well.
+export function quotedIdentifier(meta) {
+  const value = meta.session_set?.quoted_identifier ?? 1;
+  if (value === 1 || String(value).toLowerCase() === 'on') return 'on';
+  if (value === 0 || String(value).toLowerCase() === 'off') return 'off';
+  throw new Error(`unknown quoted_identifier session setting: ${value}`);
+}
+
+export const sessionId = (id, mode) => (mode === 'on' ? id : `${id}@qi-off`);
+
 // A case is accepted when any judged level has no error; UNSUPPORTED_CONTROL never counts as accepted.
 export const isAccepted = (levels) =>
   Object.values(levels).some((errors) => Array.isArray(errors) && errors.length === 0);

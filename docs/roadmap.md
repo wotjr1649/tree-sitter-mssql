@@ -82,8 +82,5 @@ expected tree, applicable edit history and engine verdict. An issue alone leaves
 
 ## M4: Consumers
 
-go-treesitter pins a release of this repository and regenerates `src/parser.c` with its own pinned CLI. Pin moves
-such as an update to `v2.2.0` are separate, reviewed changes. Each records the node-type diff, native tree diff,
-cost and memory.
-
-Done when each consumer move has its record.
+Superseded by [ADR-0008](decisions/ADR-0008-rust-consumers.md): go-treesitter is frozen at v1.0.0 on its old pins
+and takes no further pin moves. The consumers are the owner's Rust programs, which depend on release tags.

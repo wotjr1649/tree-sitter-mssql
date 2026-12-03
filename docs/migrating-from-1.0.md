@@ -89,8 +89,7 @@ Child iteration is unchanged. `ChildByFieldName` now finds them.
   were never a contract. The same holds for an incremental reparse after an edit that leaves invalid text: it can
   place the `ERROR` differently from a fresh parse of that text.
 - **Validation is a separate layer.** Under QUOTED_IDENTIFIER ON, the grammar alone rejects 876 of the
-  2,870 engine-rejected inputs (30.52 %); the constraint layer in `crates/tree-check` rejects 1,805 more. A CGO-free host can use it as a WebAssembly
-  module ([constraint-wasm.md](constraint-wasm.md)). What remains clean is classified in
+  2,870 engine-rejected inputs (30.52 %); the constraint layer in `crates/tree-check` rejects 1,805 more. What remains clean is classified in
   `oracle/data/rejected-clean.json`: 445 session/case pairs (ON 190, OFF 255), including the runner exclusion
   in each session; context 111, environment 294, version 36 and runner 4, with no open grammar gap.
 - **Highlights.** Every `keyword_*` kind has a highlight.

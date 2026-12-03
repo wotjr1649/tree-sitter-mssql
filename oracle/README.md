@@ -7,8 +7,8 @@ The reference for valid T-SQL is SQL Server's own parser under `SET PARSEONLY ON
 | `data/kit/cases.jsonl` | 726 grammar-kit cases with `id`, `sha256` and `source`. See [NOTICE](data/kit/NOTICE). |
 | `data/kit/edits.jsonl`, `data/kit/route-edits.jsonl` | 353 gap histories (939 edits) and 19 route histories (40 edits) for comparing incremental and fresh parses. |
 | `data/kit/batch-rules-edits.jsonl` | The five-edit #87 history, with a recorded incremental difference at step 5. |
-| `data/probes/*.jsonl` | Engine-checked defect and surface cases, with IDs prefixed by set. The replay discovers every probe file automatically. The 32 probe sets plus the kit contribute 11,226 sources (22,452 session/case pairs). |
-| `data/verdicts/*.json` | Per-engine, per-session and per-level observations. An empty error array means acceptance. `UNSUPPORTED_CONTROL` marks source skipped by the PARSEONLY guard. Metadata records the engine, levels, session setting and case and runner hashes. LocalDB has committed ON and OFF verdicts for every set. The four Linux engines have committed ON verdicts for every set except batch-rules, column-constraints, if-nesting, korean, metamorphic-whitespace and quoted-identifier. The engine workflow measures both settings for every set. |
+| `data/probes/*.jsonl` | Engine-checked defect and surface cases, with IDs prefixed by set. The replay discovers every probe file automatically. The 38 probe sets plus the kit contribute 11,425 sources (22,850 session/case pairs). |
+| `data/verdicts/*.json` | Per-engine, per-session and per-level observations. An empty error array means acceptance. `UNSUPPORTED_CONTROL` marks source skipped by the PARSEONLY guard. Metadata records the engine, levels, session setting and case and runner hashes. LocalDB has committed ON and OFF verdicts for every set. The four Linux engines have committed ON verdicts for every set except batch-rules, column-constraints, event-session-values, exec-dynamic-sql, external-empty-options, graph-pseudo-column-names, if-nesting, korean, legacy-system-functions, metamorphic-whitespace, quoted-identifier and set-declare-native. The engine workflow measures both settings for every set. |
 | `runners/ParseOnly/` | The .NET 10 runner, with Microsoft.Data.SqlClient pinned by `packages.lock.json`. |
 | `data/expected.json` | The current tree-check verdict per session/case pair and edit histories whose incremental parse differs from a fresh parse. |
 | `data/rejected-clean.json` | Clean session/case pairs with no accepted engine verdict. Each entry has a reason and a class: `gap` (a check the tree can decide), `context` (depends on declarations or the catalog), `version` (unavailable in the recorded builds), `environment` (edition, platform or configuration), or `runner` (a runner limitation). Replay fails when an entry is missing or stale. |
@@ -32,6 +32,29 @@ the scalar, OUTPUT, PARSE, FILESTREAM and RETURNING shapes of 2.7.0, and the typ
 argument shapes and column options of 2.8.0. LocalDB 17.0.1000.7 accepts 250 cases with
 QUOTED_IDENTIFIER ON and 244 with OFF at one or more of levels 100–170.
 The set has ScriptDOM observations at the same levels in both sessions.
+
+The `legacy-system-functions` set has 30 cases for the pre-2005 `FROM ::fn_name(...)` call of a
+system table-valued function, measured on LocalDB 17.0.1000.7 at levels 100–170 in both sessions:
+14 accepted forms (alias, joins, APPLY, PIVOT) and 16 rejected neighbours. Its two Msg 195 cases
+name functions SQL Server does not provide and are `context` entries in the ledger.
+
+The `event-session-values` set has 40 cases for Extended Events event and target attribute
+values, measured on LocalDB 17.0.1000.7 at levels 100–170 in both sessions: 19 accepted forms
+(parenthesized, nested, negative, string and binary values, ACTION and WHERE) and 21 rejected values.
+
+The `set-declare-native` set has 41 cases for `SET STATISTICS` option lists, `NULL` and `NOT NULL`
+in variable declarations, and natively compiled inline table-valued functions, measured on LocalDB
+17.0.1000.7 at levels 100–170 in both sessions: 18 accepted and 23 rejected.
+
+The `external-empty-options` set has 16 cases for empty entries in option lists: 9 accepted
+`CREATE EXTERNAL DATA SOURCE` and `FILE FORMAT` forms and 7 rejected neighbours in other
+statements. The `graph-pseudo-column-names` set has 6 cases: `$node_id`, `$from_id` and `$to_id` are
+accepted, `$nodeid`, `$fromid`, `$toid` and `$edgeid` are Msg 126. Both are measured on LocalDB
+17.0.1000.7 at levels 100–170 in both sessions.
+
+The `exec-dynamic-sql` set has 66 cases for `EXEC ( … )` strings, values passed with `AT`,
+`AT DATA_SOURCE`, `WITH RESULT SETS` and a lower-case `n` before a string, measured on LocalDB
+17.0.1000.7 at levels 100–170 in both sessions: 25 accepted and 41 rejected.
 
 ## Reading the verdicts
 
@@ -60,22 +83,23 @@ The set has ScriptDOM observations at the same levels in both sessions.
 ## Checking the grammar
 
 ```sh
-export CARGO_TARGET_DIR=target
-cargo build --locked --manifest-path crates/tree-check/Cargo.toml --bin tree-check
-node scripts/oracle-replay.mjs --tree-check target/debug/tree-check
+cargo test --locked --manifest-path crates/tree-check/Cargo.toml --test oracle_replay -- --nocapture
 ```
 
-The replay sends `--quoted-identifier on|off` to `tree-check` for the session recorded in each verdict. Existing ON cases keep their IDs; OFF cases use `<id>@qi-off` in `expected.json` and `rejected-clean.json`. Missing session metadata means the historical ON default. ON and OFF acceptance are never merged. Every case set must have engine verdicts under both settings; missing ON or OFF coverage fails the replay. Edit histories compare the shared, session-independent grammar tree once.
+The replay is the Rust integration test [`crates/tree-check/tests/oracle_replay.rs`](../crates/tree-check/tests/oracle_replay.rs), so
+every `cargo test` of tree-check runs it. It judges each source under the session recorded in each verdict. Existing ON cases keep their IDs; OFF cases use `<id>@qi-off` in `expected.json` and `rejected-clean.json`. Missing session metadata means the historical ON default. ON and OFF acceptance are never merged. Every case set must have engine verdicts under both settings; missing ON or OFF coverage fails the replay. Edit histories compare the shared, session-independent grammar tree once.
 
-The replay judges every case with `tree-check` (through the tree-sitter API) and prints the agreement table. It replays the edit histories and compares the results with `expected.json`. Exit codes:
+The replay judges every case with the tree-check library (through the tree-sitter API) and prints the agreement table
+(shown with `--nocapture`, and written to the job summary in CI). It replays the edit histories and compares the
+results with `expected.json`. The test fails when:
 
-- **0:** the results equal the baseline.
-- **1:** The baseline differs, an engine-accepted case fails, or the rejected-clean ledger is
-  out of sync. Resolve the listed failures first. Use `--update` to record a verified baseline
-  change once the acceptance and classification checks pass.
-- **2:** the inputs are inconsistent, for example a hash mismatch or verdicts made from different cases.
+- the baseline differs, an engine-accepted case fails, or the rejected-clean ledger is out of sync. Resolve the
+  listed failures first. Run with `ORACLE_REPLAY_UPDATE=1` to record a verified baseline change once the
+  acceptance and classification checks pass;
+- the inputs are inconsistent, for example a hash mismatch or verdicts made from different cases.
 
-`--update` refuses to record any engine-accepted case with an error, including a newly added case. The replay also refuses a baseline with any accepted-and-error case.
+An update refuses to record any engine-accepted case with an error, including a newly added case. The replay also
+refuses a baseline with any accepted-and-error case. An update writes the case IDs in byte order.
 
 ## Producing verdicts
 
@@ -131,9 +155,7 @@ The `Oracle engine` workflow runs the self-test and every case on real engines i
 | SQL Server 2022 CU28 | 100–160 |
 | SQL Server 2025 CU11 | 100–170 |
 
-The workflow runs weekly, on manual dispatch, and on pull requests that change
-`oracle/runners/`, `oracle/data/kit/`, `oracle/data/probes/`, `oracle/data/verdicts/`,
-`scripts/verdict-diff.mjs` or the workflow file. It compares each run with the matching
+The workflow runs on manual dispatch only: run it after changing the runner, the cases or the verdicts. It compares each run with the matching
 committed LocalDB session using [verdict-diff.mjs](../scripts/verdict-diff.mjs) and uploads
 the verdicts. Engine differences are reported for classification. The verified matrix starts
 at SQL Server 2017.
