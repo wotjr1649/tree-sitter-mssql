@@ -99,7 +99,7 @@ fn unescape(kind: DynamicSqlKind, node: Node, source: &[u8]) -> Option<DynamicSq
     }
     let literal = node.byte_range();
     let bytes = &source[literal.clone()];
-    let open = usize::from(matches!(bytes.first(), Some(b'N' | b'n')));
+    let open = usize::from(matches!(bytes.first(), Some(b'N')));
     if bytes.get(open) != Some(&b'\'') || bytes.len() < open + 2 || bytes.last() != Some(&b'\'') {
         return None;
     }

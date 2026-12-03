@@ -64,6 +64,7 @@ fn check_syntax(tree: &Tree, source: &[u8]) -> Vec<Violation> {
                 query_exec(node, &mut out);
                 exec_output_requires_at(node, &mut out);
                 exec_output_variable(node, source, &mut out);
+                exec_dynamic_string(node, source, &mut out);
             }
             "keyword_collate" => {
                 collation_name(node, source, &mut out);

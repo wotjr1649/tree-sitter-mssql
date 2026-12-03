@@ -61,6 +61,14 @@ and any `COLLATE` after it as two more identifiers. The type is now `varchar` or
 already had, and `COLLATE` is `keyword_collate` with its name. With a length, these types, `nchar
 varying` and `national text` had error trees and now parse.
 
+## Lower-case n before a string
+
+Up to v2.8.0, `n'abc'` parsed as one Unicode string `literal`. SQL Server takes
+only an upper-case `N` as the prefix, so `SELECT n'abc'` selects the column `n` with the alias
+`'abc'`: the select item is now a `term` whose `value` is a `field` and whose `alias` is the string
+`literal`. Where SQL Server cannot read that shape (`= n'abc'`, an argument, a `VALUES` row) the
+input has an error tree, as SQL Server rejects it (Msg 102, 128, 156).
+
 ## Node-kind stability
 
 `test/node-kinds.txt` lists named node kinds and their field names. Verify checks the snapshot for drift. On pull
