@@ -104,7 +104,7 @@ parse time and peak RSS where available with the milestone in `test/runtime-cost
 metric exceeds the milestone's limit, currently 1.5× the 2.1.1 baseline. A budget change needs a recorded
 decision and a new milestone (ADR-0002 §6).
 
-The [Fuzz parser workflow](../.github/workflows/fuzz.yml) runs on relevant pull requests, weekly and on manual
+The [Fuzz parser workflow](../.github/workflows/fuzz.yml) runs on relevant pull requests and on manual
 dispatch. It fuzzes the parser and scanner with `tree-sitter/fuzz-action` and the tree-check consumer APIs with
 the Rust `tree_check` target. To run the local `parse` target on Linux or macOS, install nightly Rust, clang
 and `cargo-fuzz` (`cargo install cargo-fuzz --locked`). Seed the corpus from the fixtures and run these commands

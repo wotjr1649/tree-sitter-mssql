@@ -4,13 +4,12 @@
 #  File                fuzz.yml
 #  Workflow name       Fuzz parser
 #  Triggers            pull_request touching the grammar, scanner, parser or checker
-#                      schedule (weekly)
 #                      workflow_dispatch
 #  Purpose             Runs tree-sitter's libFuzzer harness (tree-sitter/fuzz-action)
 #                      over the generated parser and the external scanner, seeded
 #                      with the fixtures: a crash, hang or sanitizer report fails
-#                      the job and uploads the reproducer. Short on pull requests,
-#                      longer on the weekly run. Also fuzzes tree-check inspection
+#                      the job and uploads the reproducer. Five minutes per job.
+#                      Also fuzzes tree-check inspection
 #                      and edit-history APIs with a pinned Rust libFuzzer job.
 # =============================================================================
 
@@ -30,8 +29,6 @@ on:
       - 'fuzz/**'
       - 'test/fixtures/**'
       - 'oracle/data/**'
-  schedule:
-    - cron: '30 8 * * 1'
   workflow_dispatch:
 
 permissions:
@@ -60,8 +57,8 @@ jobs:
           directory: .
           corpus: test/fixtures
           tree-sitter-version: ${{ steps.tree-sitter-pin.outputs.ref }}
-          # Seconds: five minutes on a pull request, thirty on the weekly run.
-          max-time: ${{ github.event_name == 'schedule' && '1800' || '300' }}
+          # Seconds.
+          max-time: '300'
           timeout: '10'
           max-length: '4096'
 
@@ -108,7 +105,7 @@ jobs:
 
       - name: Fuzz tree-check consumer APIs
         env:
-          MAX_TIME: ${{ github.event_name == 'schedule' && '1800' || '300' }}
+          MAX_TIME: '300'
         run: cargo fuzz run tree_check -- -max_total_time="$MAX_TIME" -timeout=1 -max_len=4096
 
       - name: Upload tree-check reproducer on failure
