@@ -43,17 +43,16 @@ Pull requests also check the broader `src/node-types.json` schema for compatibil
 
 ### [scripts/](../scripts)
 
-Node scripts that check and maintain the repository, many with a `*.test.mjs` next to them: the oracle replay and its
-session handling (`oracle-replay.mjs`, `verdict-diff.mjs`, `scriptdom-compare.mjs`), the metamorphic gate
-(`comment-mutate.mjs`), cost gates (`parser-cost.mjs`, `runtime-cost.mjs`), query and identifier checks, the wasm
-build and parity gate, node-type compatibility (`check-node-types.mjs`), and release and packaging checks
+Node scripts that check and maintain the repository, many with a `*.test.mjs` next to them: verdict comparison
+(`verdict-diff.mjs`, `scriptdom-compare.mjs`), the metamorphic gate (`comment-mutate.mjs`), cost gates
+(`parser-cost.mjs`, `runtime-cost.mjs`), query and identifier checks, node-type compatibility (`check-node-types.mjs`), and release and packaging checks
 (`release-policy.mjs versions`, `package-check.mjs`).
 
 ### [crates/tree-check/](../crates/tree-check)
 
 The constraint layer (ADR-0003): a Rust library and CLI that parses T-SQL with this grammar and reports parse problems
-and constraint violations, also built as a WebAssembly reactor for CGO-free hosts
-([docs/constraint-wasm.md](constraint-wasm.md)). It is the fixture gate and the checker the oracle replay runs.
+and constraint violations. It is the fixture gate, and its integration test `tests/oracle_replay.rs` is the oracle
+replay.
 
 ### [oracle/](../oracle)
 
@@ -86,13 +85,12 @@ generated parser. See [docs/consuming.md](consuming.md).
 
 - **Ready pull requests and pushes to `main`** run the full [Verify workflow](../.github/workflows/verify.yml).
   The suite covers CLI and ABI pins, parser regeneration and drift, node kinds and registries, lint and format,
-  corpus, highlight and fixture tests, oracle replay, mutation and WASM parity, parser costs, Rust and Node
-  builds and tests, workflow linting and secret scanning. On pull requests, Verify also checks the title and
+  corpus, highlight and fixture tests, mutation, parser costs, Rust tests with the oracle replay on Linux, Windows
+  and macOS, workflow linting and secret scanning. On pull requests, Verify also checks the title and
   compares node types with the PR's merge target.
-- **Oracle changes and weekly**, `Oracle engine` judges every case set on SQL Server 2017, 2019, 2022 and 2025 under both QUOTED_IDENTIFIER settings and compares with the committed verdicts.
+- **On manual dispatch**, `Oracle engine` judges every case set on SQL Server 2017, 2019, 2022 and 2025 under both QUOTED_IDENTIFIER settings and compares with the committed verdicts.
 - **Relevant pull requests, weekly and on demand**, [Fuzz parser](../.github/workflows/fuzz.yml) runs libFuzzer
   on the parser and scanner and separately fuzzes the tree-check APIs.
-- **On a schedule**, `Cleanup stale caches` runs daily.
 - Releases are tagged and documented on GitHub. Consumers pin a tag or commit.
 
 ## Where things live

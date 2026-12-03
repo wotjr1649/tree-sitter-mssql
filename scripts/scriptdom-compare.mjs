@@ -6,8 +6,7 @@
 //
 // Usage: node scripts/scriptdom-compare.mjs
 import { readdirSync, readFileSync } from 'node:fs';
-import { isAccepted, isMain } from './common.mjs';
-import { quotedIdentifier, sessionId } from './oracle-replay.mjs';
+import { isAccepted, isMain, quotedIdentifier, sessionId } from './common.mjs';
 
 // Count cases per (engine, ScriptDOM, tree) cell and list the both-reject-but-clean ones.
 export function compare(engine, scriptdom, tree) {

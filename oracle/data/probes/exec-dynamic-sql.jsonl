@@ -1,0 +1,66 @@
+{"id":"exec-dynamic-sql/string","sha256":"f4c2effc5936ebd560c1e8ed439ea10fbe9ca6ad135e85d4cef8470a4a20ef3c","source":"EXEC ('SELECT 1');\n"}
+{"id":"exec-dynamic-sql/unicode-string","sha256":"4dfbf0199d9e69953fc3895ed950b6972cccad2c66cac1bf3bf0775c15a773e4","source":"EXECUTE (N'SELECT 1');\n"}
+{"id":"exec-dynamic-sql/concatenated-strings","sha256":"ffc92e60760462519667dcc0ba3f27e960f3128236ac8ccf9d8ab3abc70a1011","source":"EXEC ('SELECT ' + '1');\n"}
+{"id":"exec-dynamic-sql/mixed-prefix-concatenation","sha256":"e13e25e88d52883ec5c409ce389529fa9914039ac3300e465eb486c503c54077","source":"EXEC ('SELECT ' + N'1');\n"}
+{"id":"exec-dynamic-sql/variables","sha256":"2f63a16da7bb01c52752f9d5e4575ad8ab22859e1f8724c1ad20893784fae5ed","source":"DECLARE @a nvarchar(100) = N'SELECT ', @b nvarchar(100) = N'1', @i int = 1;\nEXEC (@a + @b);\n"}
+{"id":"exec-dynamic-sql/variable-and-strings","sha256":"bdea5c81c67d1c04386f2b5ea3442eb21ccb14ee34f05b56f0f87338c1369016","source":"DECLARE @a nvarchar(100) = N'SELECT ', @b nvarchar(100) = N'1', @i int = 1;\nEXEC (N'SELECT * FROM ' + @b + N' WHERE 1 = 1');\n"}
+{"id":"exec-dynamic-sql/system-variable","sha256":"84593d166566111ac0894b2a8692144b4ffd54e93268d1acd89648538b7ee93c","source":"EXEC (N'SELECT ' + @@SERVERNAME);\n"}
+{"id":"exec-dynamic-sql/integer-variable","sha256":"87841d594fe8b8c5df7e88dd6ad5758e9d7e4f4b4b4519d9099f7786609cfe01","source":"DECLARE @a nvarchar(100) = N'SELECT ', @b nvarchar(100) = N'1', @i int = 1;\nEXEC (@i);\n"}
+{"id":"exec-dynamic-sql/comment-in-string","sha256":"2700201a88067f424bb2bf436ae65c44c9c6f1217adeb9ca5a1469e8e293cb65","source":"EXEC (N'SELECT 1' /* note */ + N'');\n"}
+{"id":"exec-dynamic-sql/as-user","sha256":"5d5439eb8b2bf0524294f73a7d32fe8cd59e3587605abb2ce69d5f0c4e0d31de","source":"DECLARE @a nvarchar(100) = N'SELECT ', @b nvarchar(100) = N'1', @i int = 1;\nEXEC (@a + @b) AS USER = 'dbo';\n"}
+{"id":"exec-dynamic-sql/at-linked-server-values","sha256":"b7ff5ff28ca418bbf9d8472c91e61f4f70650cbfe283fb495a37b104367ebcf8","source":"DECLARE @a nvarchar(100) = N'SELECT ', @b nvarchar(100) = N'1', @i int = 1;\nEXEC ('SELECT ?, ?, ?, ?, ?, ?, ?', 1, -1, - 2.5, N'x', 0x01, $5, NULL) AT linked;\n"}
+{"id":"exec-dynamic-sql/at-variables-default","sha256":"1ddf7bf58d24469e6e35897d8558d17b1a13d619f2539995fe2ffee9817af9a0","source":"DECLARE @a nvarchar(100) = N'SELECT ', @b nvarchar(100) = N'1', @i int = 1;\nEXEC (@a, @i, @i OUTPUT, DEFAULT, @@SPID) AT linked;\n"}
+{"id":"exec-dynamic-sql/at-odbc-literal","sha256":"2217258acda720ce8226019b3502869049087e03bcc9796512e5a1707ba6b392","source":"EXEC ('SELECT ?', {d '2020-01-01'}) AT linked;\n"}
+{"id":"exec-dynamic-sql/at-negative-money","sha256":"2a0476db7294c3e6a2327fe5134c8fb3092d1bf0de11b3ff451071e999119e30","source":"EXEC ('SELECT ?', -$5) AT linked;\n"}
+{"id":"exec-dynamic-sql/at-data-source-alone","sha256":"6680519588882f39d2c2f71d26d71ab5981f12d9d06691d8b7f91f2e715cf932","source":"EXEC ('SELECT 1') AT DATA_SOURCE;\n"}
+{"id":"exec-dynamic-sql/at-data-source-lower","sha256":"13a131763420a0046dd404a152bbf7829376dd4a4cd7edf5a67ee3225a8143e9","source":"exec ('SELECT 1') at data_source;\n"}
+{"id":"exec-dynamic-sql/at-data-source-variable","sha256":"4dc60364556dd24bae8ffdbc8efe8f753798876f49f37c92317494213f2975b2","source":"DECLARE @a nvarchar(100) = N'SELECT ', @b nvarchar(100) = N'1', @i int = 1;\nEXEC (@a + @b) AT DATA_SOURCE;\n"}
+{"id":"exec-dynamic-sql/at-data-source-named","sha256":"f9576c4e5b47870d5a8d82601912304bac7b2689795b2bf50bf92a893d3ef83e","source":"EXEC ('SELECT 1') AT DATA_SOURCE ds;\n"}
+{"id":"exec-dynamic-sql/at-data-source-twice","sha256":"35374928b52280bb7b111b800ebc4ce38ad28851b732eef89265609b02572233","source":"EXEC ('SELECT 1') AT DATA_SOURCE DATA_SOURCE;\n"}
+{"id":"exec-dynamic-sql/as-login-at-data-source","sha256":"24d1e735f96f3b56a70840661e6471fa6ca854faefe4357b1df9996a1f80e86e","source":"EXEC ('SELECT 1') AS LOGIN = 'l' AT DATA_SOURCE;\n"}
+{"id":"exec-dynamic-sql/result-sets-none","sha256":"8c2e7803a6815d48cbd453b4c5923aa15f6bcfb1d5c4b756fde3df557d94bbfd","source":"EXEC ('SELECT 1 AS a') WITH RESULT SETS NONE;\n"}
+{"id":"exec-dynamic-sql/result-sets-shape","sha256":"ad8b70615b8638812e7a4ac1159f59ca7e7ab0ec1c60f9ef867e1dc7af1c7fcd","source":"EXEC ('SELECT 1 AS a') WITH RESULT SETS ((a int));\n"}
+{"id":"exec-dynamic-sql/at-result-sets","sha256":"8be222f82a165f00747d3c22f8f5550c5e3d28b3bae1ed9570e30e8be930cc7a","source":"EXEC ('SELECT 1 AS a') AT linked WITH RESULT SETS UNDEFINED;\n"}
+{"id":"exec-dynamic-sql/lowercase-n-alias","sha256":"51724b4c7edd956706b91d3c42c031936da6b45c3a9bae4aa4e8ad9a4b28f7b3","source":"SELECT n'abc';\n"}
+{"id":"exec-dynamic-sql/lowercase-n-alias-from","sha256":"4b5e43b2b53097fceb210e7eae0d978b5870ea0237f58578aa80b2a926465900","source":"SELECT n'abc' FROM t;\n"}
+{"id":"exec-dynamic-sql/function-call","sha256":"932c8a3f94e27e08f254ca682a7ccfe260733fe783929acdf9322264ca3abe75","source":"DECLARE @db sysname = N'master';\nEXEC (N'USE ' + QUOTENAME(@db) + N'; SELECT DB_NAME();');\n"}
+{"id":"exec-dynamic-sql/cast","sha256":"feff76be8c99e0ade7dfa447ed0e820f30f193bd06060c94b036f82ddb4df720","source":"EXEC (N'SELECT ' + CAST(1 AS nvarchar(10)));\n"}
+{"id":"exec-dynamic-sql/convert","sha256":"e990871fe5d520de25b89a4e090d330b535ca685089f3f9100cac09fb3e8e2d4","source":"EXEC (N'SELECT ' + CONVERT(nvarchar(10), 1));\n"}
+{"id":"exec-dynamic-sql/arithmetic","sha256":"c5621444b8d8a0a72825fe176a4c85fa5a23b5d340c71a3652864de606cb04cf","source":"EXEC (1 + 2);\n"}
+{"id":"exec-dynamic-sql/number","sha256":"325a35837825a7d5e4cf56139c1139ca8b54742cf5bb41e082ec637898f409a3","source":"EXEC (1);\n"}
+{"id":"exec-dynamic-sql/negative-number","sha256":"27895408db63b3beec1436211b75e63d8071d9096545db328ed7f2904743cb78","source":"EXEC (-1);\n"}
+{"id":"exec-dynamic-sql/null","sha256":"9a89cd7e545b0ae7065f4474af510360a9ebe51810847a553155ddaccc6a242f","source":"EXEC (NULL);\n"}
+{"id":"exec-dynamic-sql/binary","sha256":"555731eed1b4e5206f5125f116010bf0dad8e8e2a9bf9ecd6b704c9301020552","source":"EXEC (0x41);\n"}
+{"id":"exec-dynamic-sql/number-in-concatenation","sha256":"7af1491baae3d97cd52755045fd88b0b7fb2ae51de18026df69f1c7044c95a45","source":"EXEC ('SELECT ' + 1);\n"}
+{"id":"exec-dynamic-sql/parenthesized-string","sha256":"249e3692004b22bee1f40abd7ffe60fda6020590eae2f2803741f40ef392252e","source":"EXEC ((N'SELECT 1'));\n"}
+{"id":"exec-dynamic-sql/parenthesized-part","sha256":"069ab9d0b0bf18f02e18488d4a6acb9239b4b278f46f63ca730a026a3455205b","source":"EXEC (N'SELECT ' + (N'1'));\n"}
+{"id":"exec-dynamic-sql/parenthesized-variable","sha256":"51283d6293019a382ebb90ad043a763d1e61e4fc5f0c607a0b9f69cf497441ee","source":"DECLARE @a nvarchar(100) = N'SELECT ', @b nvarchar(100) = N'1', @i int = 1;\nEXEC (@a + (@b));\n"}
+{"id":"exec-dynamic-sql/unary-plus","sha256":"111b6d49f2c7e16b4e3159b58215daa44cd4b5b6198bd6fa6d590227b462f3f7","source":"EXEC (+N'SELECT 1');\n"}
+{"id":"exec-dynamic-sql/collate","sha256":"d77c158f51e3a5df605192c5a510fa4c2c20fbaf4730082015195a89a69e19c7","source":"EXEC (N'SELECT 1' COLLATE Latin1_General_CI_AS);\n"}
+{"id":"exec-dynamic-sql/case","sha256":"a752a9a363bca704a02f6df9dca43eedb9d557f8a5414b9e9e718d68d29a9339","source":"EXEC (N'SELECT ' + CASE WHEN 1 = 1 THEN N'1' END);\n"}
+{"id":"exec-dynamic-sql/subquery","sha256":"50ce091c9778e4baf0c3f682f1a4d140385d9bb70ccff0ff5ba793c2f9a08a3d","source":"EXEC (N'SELECT ' + (SELECT N'1'));\n"}
+{"id":"exec-dynamic-sql/variable-member","sha256":"a21246910897506db0bd3b437a0926f7b01c30dfff37790afa133713c4a69e7b","source":"DECLARE @g geometry = geometry::Point(1, 2, 0);\nEXEC (N'SELECT ' + @g.STX);\n"}
+{"id":"exec-dynamic-sql/two-strings-without-at","sha256":"58780d302bb08768c4047402991b755405c4467d547dffdfaa63a5a727ad5d19","source":"EXEC ('SELECT 1', 'x');\n"}
+{"id":"exec-dynamic-sql/default-without-at","sha256":"e7d4910c73ac29b7d50181845b7de9b9e0dd07efb104e33975f98cf19c31c4fe","source":"EXEC ('SELECT 1', DEFAULT);\n"}
+{"id":"exec-dynamic-sql/at-expression-value","sha256":"68b9c40e33d651240628630501b20ed05b2f7c4d70452d68f52af03c4e45cebe","source":"EXEC ('SELECT ?', N'a' + N'b') AT linked;\n"}
+{"id":"exec-dynamic-sql/at-parenthesized-value","sha256":"c45e821343ca0ae9fc42a16f662668e636f63f4cccc9cff7e77e08ed0a058186","source":"EXEC ('SELECT ?', (1)) AT linked;\n"}
+{"id":"exec-dynamic-sql/at-function-value","sha256":"88be699fb8fe7c209d80396b22d10c602a9960ec3e666051ba506e0a3a175a8a","source":"EXEC ('SELECT ?', QUOTENAME(N'a')) AT linked;\n"}
+{"id":"exec-dynamic-sql/at-negative-variable","sha256":"2262d0bb4b938aedfdcce0406549e6fcb5694b59883779a4de5e2bdca0ac0018","source":"DECLARE @a nvarchar(100) = N'SELECT ', @b nvarchar(100) = N'1', @i int = 1;\nEXEC ('SELECT ?', -@i) AT linked;\n"}
+{"id":"exec-dynamic-sql/at-negative-binary","sha256":"fa747e4fb56d978713aeeff0e4d4140a1efc6232e811637e2c62e34f432bd6cb","source":"EXEC ('SELECT ?', -0x01) AT linked;\n"}
+{"id":"exec-dynamic-sql/at-negative-string","sha256":"a3e68ab5f4edee3ff3a154e426bbcc3ba558832243d7a70966c4c2133bd8d13a","source":"EXEC ('SELECT ?', -'a') AT linked;\n"}
+{"id":"exec-dynamic-sql/at-unary-plus","sha256":"8d8bee0e6c6a9da8d20283314589bf2e1109d01a85cc46675e54aef76d68014a","source":"EXEC ('SELECT ?', +1) AT linked;\n"}
+{"id":"exec-dynamic-sql/at-collate-value","sha256":"9a35ed214b01a81925c47962ae13f0a66aa7c3050116cc63fcdf42fdab9d0605","source":"EXEC ('SELECT ?', N'a' COLLATE Latin1_General_CI_AS) AT linked;\n"}
+{"id":"exec-dynamic-sql/empty","sha256":"d4dabb9063f0962720858cf16774f4f6be4d5bae0656c7f24fe451a30076c7a2","source":"EXEC ();\n"}
+{"id":"exec-dynamic-sql/adjacent-strings","sha256":"eaf772c8bbc28df0cba6eef3ccc115a7abaffa040d6e7af6b7d30c4eb3c48bd5","source":"EXEC ('SELECT ' '1');\n"}
+{"id":"exec-dynamic-sql/with-recompile","sha256":"0d99810ad4fd849e4940f6c2725e356039beba0734f719531120740a72495cb5","source":"EXEC ('SELECT 1') WITH RECOMPILE;\n"}
+{"id":"exec-dynamic-sql/result-sets-twice","sha256":"d3c31cfe8ea2f090b0efa8d84efdf7ee60aec1e7f1b21e60d5b33aca5226e8a4","source":"EXEC ('SELECT 1 AS a') WITH RESULT SETS NONE, RESULT SETS NONE;\n"}
+{"id":"exec-dynamic-sql/at-bracketed-data-source-name","sha256":"1fc21a4e21d5743e9a916c79fe9096bf02f0df117a9c4dde0cf41cda0817843c","source":"EXEC ('SELECT 1') AT [DATA_SOURCE] ds;\n"}
+{"id":"exec-dynamic-sql/lowercase-n-exec","sha256":"da0ebb5bee48985b422c542e9e5498128fee3ddd41a507294318af0f39367fc7","source":"exec(n'select 1');\n"}
+{"id":"exec-dynamic-sql/lowercase-n-exec-upper-exec","sha256":"ef4ccaf2aefaade324cee981951c8d643632c725105637f1e99e7cb3f94a52f2","source":"EXEC (n'SELECT 1');\n"}
+{"id":"exec-dynamic-sql/lowercase-n-concatenation","sha256":"9ddc7658382ec1567a39430a885346a56a96aa17cc60f991f3fd254be98dc263","source":"EXEC (N'SELECT ' + n'1');\n"}
+{"id":"exec-dynamic-sql/lowercase-n-procedure-argument","sha256":"6b00301edb70de8ec13362cef8db13046ba811844d266fb3d187b7d53a5f1382","source":"EXEC sp_executesql n'SELECT 1';\n"}
+{"id":"exec-dynamic-sql/lowercase-n-declare","sha256":"54f7024895b0357004d58a5f3bb80b7eb21104c319bb5af09bed5b07ea339155","source":"DECLARE @s nvarchar(10) = n'x';\n"}
+{"id":"exec-dynamic-sql/lowercase-n-alias-as","sha256":"816c322b8aebbf966fdd0129f3d9aec646b37a2209b610449dc9670ce45f1fa1","source":"SELECT n'abc' AS c;\n"}
+{"id":"exec-dynamic-sql/lowercase-n-comparison","sha256":"dd8566a67015a2250556d2c451aeeba3822b8f752290bd16c43a1ee7cf259fbd","source":"SELECT 1 WHERE N'a' = n'a';\n"}
+{"id":"exec-dynamic-sql/lowercase-n-values","sha256":"1ec1818c07b55c41f1072d43516fc753130784c1fbd129b63c9efc2b13c5f771","source":"INSERT INTO t VALUES (n'a');\n"}
+{"id":"exec-dynamic-sql/lowercase-n-print","sha256":"ddfd0c975e2896f5dd93c55179d98cf9c4e24d7ee402379270c1ecc76b7ae454","source":"PRINT n'x';\n"}

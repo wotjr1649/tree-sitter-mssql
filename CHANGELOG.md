@@ -5,6 +5,37 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- tree-check: `dynamic_sql(tree, source)` returns the payloads of `EXEC('...')`, `EXECUTE('...')`, each literal operand of `EXEC('...' + @v + '...')` and `sp_executesql`'s first argument, unescaped (`N` prefix and quotes removed, `''` to `'`), with the literal's byte range and a map from each payload byte back to the source. `queries/injections.scm` is unchanged (#107).
+- `FROM ::fn_name(...)`, the pre-2005 call of a system table-valued function, parses in `FROM`, `JOIN` and `APPLY` (it had an error tree). The relation or `apply_join` holds a `::` token before the `invocation`. tree-check rejects a schema or delimited name, a column alias list, `FOR SYSTEM_TIME`, a table hint and `TABLESAMPLE` (`query-legacy-call`, Msg 102, 156, 319). Under QUOTED_IDENTIFIER OFF, tree-check no longer reads a line that starts with `::` as an SQLCMD command. The 30 `legacy-system-functions` probes record LocalDB verdicts at levels 100–170 in both sessions. Parse states rise from 13,442 to 13,479 (+0.28 %); the main lexer keeps 274 states.
+
+### Changed
+
+- The consumers are Rust programs that depend on release tags; go-treesitter is frozen at v1.0.0 on its old pins (ADR-0008).
+- tree-check requires `tree-sitter = "0.27"` instead of exactly 0.27.2; its lockfile stays on 0.27.2 (#106).
+- CI: the oracle replay is the Rust test `crates/tree-check/tests/oracle_replay.rs`, with the same per-case outcomes as the Node replay it replaces. The grammar crate and tree-check are tested on Linux, Windows and macOS. `Oracle engine` runs on manual dispatch only (#106).
+- Extended Events attribute values in parentheses or with a minus sign parse in `ADD EVENT … (SET …)` and `ADD TARGET … (SET …)`, such as `collect_statement = (1)` and `max_file_size = ((50))` (they had an error tree). The value stays the option's `value` literal. tree-check rejects a value SQL Server rejects: a name, `NULL`, `DEFAULT`, `ON`, a unit, money, an ODBC escape, or a negative string or binary value (`event-session-value`, Msg 102, 156); a name, a unit and `NULL` were accepted before. The 40 `event-session-values` probes record LocalDB verdicts at levels 100–170 in both sessions. Parse states rise from 13,479 to 13,496 (+0.13 %); the main lexer keeps 274 states.
+- `SET STATISTICS IO, TIME ON` and other lists of `IO`, `TIME`, `PROFILE` and `XML` parse, with one `field` per option as in `SET OFFSETS` (they had an error tree). tree-check rejects another name, a delimited name, a missing `ON` or `OFF`, and a list after any option but `STATISTICS` or `OFFSETS` (`query-set-statistics`, Msg 195, 102); `SET STATISTICS FOO ON` and `SET STATISTICS [IO] ON` were accepted before.
+- `DECLARE @v type NULL` and `DECLARE @v type NOT NULL = value` parse; `var_declaration` holds `keyword_null` and, for `NOT NULL`, `keyword_not` (they had an error tree). tree-check accepts them only in a natively compiled procedure, function or trigger (Msg 102) and rejects `NOT NULL` without a value (Msg 10795) (`query-declare-nullability`).
+- tree-check stops rejecting a natively compiled inline table-valued function (`RETURNS TABLE WITH NATIVE_COMPILATION, SCHEMABINDING AS RETURN …`), which SQL Server accepts at levels 100–170; `query-native-atomic` still requires `BEGIN ATOMIC` in every other native module. The 41 `set-declare-native` probes record LocalDB verdicts at levels 100–170 in both sessions. Parse states rise from 13,496 to 13,527 (+0.23 %); the main lexer keeps 274 states.
+- `CREATE EXTERNAL DATA SOURCE` and `CREATE EXTERNAL FILE FORMAT` accept empty entries in their `WITH` list, such as a trailing comma (`WITH (LOCATION = 'x',)`), a leading or doubled comma, and `WITH ()`, as SQL Server does at levels 100–170 (they had an error tree). The tree keeps `with_options` with its `option` children. Other option lists, and `CREATE EXTERNAL TABLE` and `FORMAT_OPTIONS`, are unchanged. The 16 `external-empty-options` probes and 6 `graph-pseudo-column-names` probes (`$nodeid`, `$fromid`, `$toid` and `$edgeid` are Msg 126) record LocalDB verdicts in both sessions. Parse states rise from 13,527 to 13,546 (+0.14 %); the main lexer keeps 274 states.
+- Only an upper-case `N` prefixes a Unicode string. SQL Server reads `n'abc'` as the name `n` followed by a string, so `SELECT n'abc'` now parses as the column `n` with the alias `'abc'` (it was one string `literal`; see [the migration note](docs/consuming.md#lower-case-n-before-a-string)), and `exec(n'select 1')`, `= n'a'`, `PRINT n'x'` and `VALUES (n'a')` have error trees, as SQL Server rejects them (Msg 102, 128, 156).
+- `EXEC ( … ) AT DATA_SOURCE` names a linked server called DATA_SOURCE, and `EXEC ( … ) [AT server]` takes `WITH RESULT SETS …` (both had an error tree). tree-check stops rejecting `DEFAULT` passed with `AT`, and rejects what SQL Server rejects in `EXEC ( … )`: anything but string literals and variables joined by `+` in the string (a function call, a number, `NULL`, parentheses, `COLLATE`, `CASE`, a subquery, a member of a variable), a second value without `AT`, and a passed value that is not a literal, variable, `DEFAULT` or negative number (`exec-dynamic-string`, Msg 102, 156). The 66 `exec-dynamic-sql` probes record LocalDB verdicts at levels 100–170 in both sessions. Parse states rise from 13,546 to 13,610 (+0.47 %); the main lexer keeps 274 states.
+
+### Removed
+
+- The tree-check WASM reactor (`tc_*` ABI), its toolchain pins, build and parity scripts, and `docs/constraint-wasm.md` (#106).
+- `scripts/oracle-replay.mjs`, the Node binding CI job, the parse benchmark workflow and scripts, the fixture throughput report and the cache cleanup workflow (#106).
+
+### Documentation
+
+- ADR-0008 records the Rust consumers, the frozen go-treesitter and the CI simplification, and supersedes ADR-0005's consumer and WASM decisions.
+- README: "Using from Rust", with the Git history download, the C symbol shared with the original grammar's crate and a dependency-graph guard.
+- `docs/consuming.md`: injections do not unescape dynamic SQL; SQL built in variables is out of reach (#107).
+
 ## [2.8.0] - 2026-11-23
 
 ### Changed
@@ -193,7 +224,7 @@ removed. See [docs/migrating-from-1.0.md](docs/migrating-from-1.0.md).
 
 - The constraint layer (`crates/tree-check`) is a library split by rule family, and it builds into a WebAssembly
   reactor with a C ABI and a native/wasm parity gate over every oracle case
-  ([docs/constraint-wasm.md](docs/constraint-wasm.md)).
+  (`docs/constraint-wasm.md`, removed in #106).
 - `oracle/data/rejected-clean.json` classifies every engine-rejected case that parses cleanly; the replay fails on an
   unclassified one. ScriptDOM is a second opinion (`oracle/runners/ScriptDomCheck`).
 - `scripts/comment-mutate.mjs --axes comment,case,whitespace` gates in Verify that comments, keyword case and

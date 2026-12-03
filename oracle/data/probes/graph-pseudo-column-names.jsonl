@@ -1,0 +1,6 @@
+{"id":"graph-pseudo-column-names/node-id","sha256":"58bf0cc9e5761a5c6ef389853d9863fb5d9d76f0527144c8a47e853c95190bea","source":"SELECT $node_id FROM t;\n"}
+{"id":"graph-pseudo-column-names/from-to-id","sha256":"b1e1f2cc7eeaace3693082a16f8d03c36dd0cd65a14ea71cbf26727c3d734f7b","source":"SELECT $from_id, $to_id FROM t;\n"}
+{"id":"graph-pseudo-column-names/nodeid-where","sha256":"1f70ad541335c61662ec91e14541c318aaf128eee2109dc4d482bed204789321","source":"UPDATE t SET a = 1 WHERE $nodeid = N'x';\n"}
+{"id":"graph-pseudo-column-names/nodeid-select","sha256":"d1577399059f3f4adfe78d365e6ce2992535e5a078bddc1cab7d79935c851d9e","source":"SELECT $nodeid FROM t;\n"}
+{"id":"graph-pseudo-column-names/fromid-toid","sha256":"339c10f58026dd596dccb74348a2b588cd46a5b28a9d586944dcae10befc1379","source":"SELECT $fromid, $toid FROM t;\n"}
+{"id":"graph-pseudo-column-names/edgeid","sha256":"89e583f70bb56a126525a42d8f7c64a09a3600ae7b5b56a8e8d37d59375843a5","source":"SELECT $edgeid FROM t;\n"}

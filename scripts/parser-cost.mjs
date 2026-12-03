@@ -1,7 +1,7 @@
 // Generated-parser cost against the committed baseline test/parser-cost.json (ADR-0002 §6).
 //
 // Reports the size of src/parser.c, its table counts, and the field-map entries (all and inherited);
-// inherited entries are what consumers such as go-treesitter pay for in field lookups.
+// inherited entries are what consumers pay for in field lookups.
 // Check mode fails on any difference from the baseline, so the baseline always describes `main`.
 // --update records the current values: growth above 5 % in any metric warns, and growth above 10 %
 // is refused unless --approve-budget is given (the pull request must say which cells it adds).

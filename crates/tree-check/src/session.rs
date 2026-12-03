@@ -51,7 +51,9 @@ pub fn project(
     let mut at = 0;
     while at < source.len() {
         let start = at;
+        // `::fn_name(...)` at the start of a line is T-SQL, not an SQLCMD command.
         if source[at] == b':'
+            && source.get(at + 1) != Some(&b':')
             && source[..at]
                 .rsplit(|b| *b == b'\n')
                 .next()

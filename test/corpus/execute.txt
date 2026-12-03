@@ -339,3 +339,25 @@ EXEC ('SELECT 1') AS LOGIN = @login;
         (keyword_login)
         (field
           (identifier))))))
+
+================================================================================
+EXEC string at the linked server DATA_SOURCE, with RESULT SETS
+================================================================================
+
+EXEC ('SELECT 1 AS a') AT DATA_SOURCE WITH RESULT SETS NONE;
+
+--------------------------------------------------------------------------------
+
+(program
+  (batch
+    (statement
+      (execute_statement
+        (keyword_exec)
+        (literal)
+        (keyword_at)
+        (identifier)
+        (keyword_with)
+        (exec_result_sets
+          (keyword_result)
+          (keyword_sets)
+          (keyword_none))))))

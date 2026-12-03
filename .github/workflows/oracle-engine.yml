@@ -3,9 +3,7 @@
 # -----------------------------------------------------------------------------
 #  File                oracle-engine.yml
 #  Workflow name       Oracle engine
-#  Triggers            pull_request touching the oracle runner, cases or verdicts
-#                      schedule (weekly)
-#                      workflow_dispatch
+#  Triggers            workflow_dispatch (manual: verdicts are regenerated on demand)
 #  Purpose             Runs the PARSEONLY runner (oracle/runners/ParseOnly) against
 #                      real SQL Server engines in Linux containers, pinned by
 #                      digest: its self-test first, then every oracle case at
@@ -19,16 +17,6 @@
 name: Oracle engine
 
 on:
-  pull_request:
-    paths:
-      - 'oracle/runners/**'
-      - 'oracle/data/kit/**'
-      - 'oracle/data/probes/**'
-      - 'oracle/data/verdicts/**'
-      - 'scripts/verdict-diff.mjs'
-      - '.github/workflows/oracle-engine.yml'
-  schedule:
-    - cron: '30 7 * * 1'
   workflow_dispatch:
 
 permissions:

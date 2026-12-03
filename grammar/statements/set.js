@@ -42,6 +42,8 @@ export default {
                 $._dml_read,
               ),
               seq(repeat(seq(',', $.object_reference)), choice($.keyword_on, $.keyword_off)),
+              // SET STATISTICS IO, TIME ON; tree-check keeps the list to STATISTICS options.
+              seq($.field, repeat1(seq(',', $.field)), choice($.keyword_on, $.keyword_off)),
               seq($._expression, optional(choice($.keyword_on, $.keyword_off))),
             ),
           ),

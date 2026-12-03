@@ -44,6 +44,21 @@ pub fn check(source: &[u8]) {
     let mut parser = tree_check::grammar_parser().unwrap();
     let tree = tree_check::parse(&mut parser, source).unwrap();
     let default = tree_check::inspect(&tree, source);
+    for payload in tree_check::dynamic_sql(&tree, source) {
+        assert_eq!(payload.offsets.len(), payload.text.len() + 1);
+        assert!(
+            payload
+                .literal
+                .contains(&payload.offsets[payload.text.len()])
+        );
+        assert!(
+            payload
+                .text
+                .iter()
+                .zip(&payload.offsets)
+                .all(|(b, at)| source[*at] == *b)
+        );
+    }
     for setting in [QuotedIdentifier::On, QuotedIdentifier::Off] {
         let inspected = tree_check::inspect_with_quoted_identifier(&tree, source, setting);
         report(&inspected, source);
