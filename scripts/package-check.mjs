@@ -45,24 +45,3 @@ check(files, [...common, 'bindings/rust/lib.rs', 'bindings/rust/build.rs'], '', 
   'Cargo.lock',
   '.cargo_vcs_info.json',
 ]);
-
-// npm.cmd requires the Windows command interpreter; all arguments are fixed.
-const command = process.platform === 'win32' ? 'cmd.exe' : 'npm';
-const args =
-  process.platform === 'win32'
-    ? ['/d', '/s', '/c', 'npm.cmd pack --dry-run --json --ignore-scripts']
-    : ['pack', '--dry-run', '--json', '--ignore-scripts'];
-const result = JSON.parse(execFileSync(command, args, { encoding: 'utf8' }));
-const packages = Array.isArray(result) ? result : Object.values(result);
-assert.equal(packages.length, 1, 'Expected one npm package');
-check(
-  packages[0].files.map(({ path }) => path),
-  [
-    ...common,
-    'package.json',
-    'binding.gyp',
-    'bindings/node/index.js',
-    'bindings/node/binding.cc',
-    'tree-sitter.json',
-  ],
-);

@@ -14,7 +14,7 @@ this checkout, so pass `-R wotjr1649/tree-sitter-mssql`.
 - Rejections the tree alone decides belong in tree-check; ones that need names, types or the catalog are `contextual`.
   Neither bends the grammar.
 - The tree-sitter CLI pin in `package.json` tracks the latest stable release and moves in its own PR with a full-CST
-  comparison over corpus, fixtures and oracle sources. Changing the ABI (`ci/tree-sitter-abi.txt`) or a binding's
+  comparison over corpus, fixtures and oracle sources. Changing the ABI (`ci/tree-sitter-abi.txt`) or the Rust binding's
   runtime lower bound is a major release.
 - Releases are `vMAJOR.MINOR.PATCH` tags with a GitHub Release and a `CHANGELOG.md` entry. Only the release PR sets
   the version, in every manifest and the repository's own lockfile entries, and regenerates `src/`.
@@ -24,6 +24,7 @@ this checkout, so pass `-R wotjr1649/tree-sitter-mssql`.
     error; tree-identical performance work; a wrong tree of valid input corrected (such as a keyword read as a name),
     with the wrong part named and a migration note.
   - PATCH: build, tooling and documentation, and a CLI move with identical trees.
+- Rust (`bindings/rust`) is the only binding (ADR-0009). `package.json` only pins the tree-sitter CLI and the lint tools.
 - Keep the grammar name `mssql`, the C symbol `tree_sitter_mssql` and the `LICENSE` and `NOTICE` attributions.
 - Agents prepare branches, commits and pull requests. Every merge, tag, release, repository-setting change and
   deletion needs the owner's separate approval. No registry publishing.

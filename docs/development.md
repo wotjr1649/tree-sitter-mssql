@@ -83,7 +83,7 @@ node scripts/check-registries.mjs
 
 ## Lint and format
 
-`oxlint` and `oxfmt` are devDependencies (configured in `.oxlintrc.json` and `.oxfmtrc.json`), so they run from this checkout's own `node_modules` rather than through a one-off `npx --package=...` call. Install them once, skipping the package's own `node-gyp-build` install script, which needs a C++ build toolchain that linting does not:
+`oxlint` and `oxfmt` are devDependencies (configured in `.oxlintrc.json` and `.oxfmtrc.json`), so they run from this checkout's own `node_modules` rather than through a one-off `npx --package=...` call. Install them once, skipping install scripts:
 
 ```sh
 npm ci --ignore-scripts
@@ -91,9 +91,8 @@ npm run lint
 npm run format:check
 ```
 
-`npm run format` applies formatting fixes. `lint` runs against `grammar.js`, `grammar/`, `scripts/` and
-`bindings/node/`. `format` and `format:check` cover `grammar.js`, `grammar/**/*.js`, `scripts/*.mjs` and
-`bindings/node/*.js`.
+`npm run format` applies formatting fixes. `lint` runs against `grammar.js`, `grammar/` and `scripts/`. `format` and `format:check` cover `grammar.js`,
+`grammar/**/*.js` and `scripts/*.mjs`.
 
 ## Performance and fuzzing
 

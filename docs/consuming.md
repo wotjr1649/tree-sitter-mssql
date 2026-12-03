@@ -14,7 +14,7 @@ for incremental edits.
 
 ## Query files
 
-Both bindings expose every query file — `HIGHLIGHTS_QUERY`, `INDENTS_QUERY`, `INJECTIONS_QUERY`, `LOCALS_QUERY`, `TAGS_QUERY` — so a consumer can load `queries/highlights.scm` without resolving the package's install path by hand. The Rust crate exports them as real `pub const` items (`tree_sitter_mssql::HIGHLIGHTS_QUERY`); the Node binding exposes them as properties of its default export (`SQL.HIGHLIGHTS_QUERY`, not a named import).
+The Rust crate exposes every query file — `HIGHLIGHTS_QUERY`, `INDENTS_QUERY`, `INJECTIONS_QUERY`, `LOCALS_QUERY`, `TAGS_QUERY` — so a consumer can load `queries/highlights.scm` without resolving the package's install path by hand. The Rust crate exports them as real `pub const` items (`tree_sitter_mssql::HIGHLIGHTS_QUERY`).
 
 ## Dynamic SQL
 
@@ -87,9 +87,7 @@ changes in the pull request or commit for `CHANGELOG.md`. See [AGENTS.md](../AGE
 
 ## Packaging
 
-Nothing is published to a registry. Pin a Git tag or commit from this repository. On Node.js, the package loads
-the native addon with `node-gyp-build`. On Bun, it loads `prebuilds/<platform>-<arch>/tree-sitter-mssql.node`
-directly. Supply that prebuild when using Bun with a Git tag or commit. A source build uses `binding.gyp`.
+Nothing is published to a registry. Pin a Git tag or commit from this repository. There is no Node, Python, Go, Swift or C binding (ADR-0009).
 When vendoring the C parser, compile both `src/parser.c` and `src/scanner.c` to resolve the external scanner
 symbols.
 

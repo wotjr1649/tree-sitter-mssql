@@ -164,10 +164,8 @@ jobs:
           [[ "$abi" =~ ^[0-9]+$ ]] || { echo "::error::ci/tree-sitter-abi.txt must hold one integer, not '${abi}'"; exit 1; }
 
       - name: Install the pinned tree-sitter CLI and the lint/format devDependencies
-        # A bare `npm ci` here would also run this package's own
-        # "install": "node-gyp-build" lifecycle script and build the Node
-        # addon; --ignore-scripts installs the locked devDependencies
-        # (tree-sitter-cli, oxlint, oxfmt) without running any of them.
+        # --ignore-scripts installs the locked devDependencies
+        # (tree-sitter-cli, oxlint, oxfmt) without running any of their scripts.
         run: |
           npm ci --ignore-scripts
           # --ignore-scripts skips the CLI's binary download; run only that
@@ -250,8 +248,8 @@ jobs:
         run: node scripts/release-policy.mjs versions
 
       - name: Verify package contents
-        # This repository publishes no packages; the check keeps the crate and
-        # npm package lists (and so the vendored sources) complete and tracked.
+        # This repository publishes no packages; the check keeps the crate
+        # package list (and so the vendored sources) complete and tracked.
         run: node scripts/package-check.mjs
 
       - name: Run corpus and highlight tests
