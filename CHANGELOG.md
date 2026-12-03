@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Maintenance mode: Dependabot checks monthly, the fuzz workflow no longer runs on a weekly schedule (pull requests and manual dispatch only), and the tree-sitter CLI pin moves only when a change needs it.
+
 ### Removed
 
 - The Node binding (`binding.gyp`, `bindings/node`) and the npm package fields that served it; Rust is the only binding (ADR-0009).

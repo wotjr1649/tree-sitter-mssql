@@ -13,7 +13,7 @@ this checkout, so pass `-R wotjr1649/tree-sitter-mssql`.
   starts from a failing corpus or oracle case and names it.
 - Rejections the tree alone decides belong in tree-check; ones that need names, types or the catalog are `contextual`.
   Neither bends the grammar.
-- The tree-sitter CLI pin in `package.json` tracks the latest stable release and moves in its own PR with a full-CST
+- The tree-sitter CLI pin in `package.json` moves only when a change needs it, in its own PR with a full-CST
   comparison over corpus, fixtures and oracle sources. Changing the ABI (`ci/tree-sitter-abi.txt`) or the Rust binding's
   runtime lower bound is a major release.
 - Releases are `vMAJOR.MINOR.PATCH` tags with a GitHub Release and a `CHANGELOG.md` entry. Only the release PR sets

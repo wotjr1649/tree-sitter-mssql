@@ -89,7 +89,7 @@ generated parser. See [docs/consuming.md](consuming.md).
   and macOS, workflow linting and secret scanning. On pull requests, Verify also checks the title and
   compares node types with the PR's merge target.
 - **On manual dispatch**, `Oracle engine` judges every case set on SQL Server 2017, 2019, 2022 and 2025 under both QUOTED_IDENTIFIER settings and compares with the committed verdicts.
-- **Relevant pull requests, weekly and on demand**, [Fuzz parser](../.github/workflows/fuzz.yml) runs libFuzzer
+- **Relevant pull requests and on demand**, [Fuzz parser](../.github/workflows/fuzz.yml) runs libFuzzer
   on the parser and scanner and separately fuzzes the tree-check APIs.
 - Releases are tagged and documented on GitHub. Consumers pin a tag or commit.
 
