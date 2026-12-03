@@ -14,4 +14,4 @@ tree-sitter-mssql = { path = "../.." }
 serde_json = "1"
 
 [dev-dependencies]
-sha2 = "0.10"
+sha2 = "0.11"
