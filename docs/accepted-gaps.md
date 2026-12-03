@@ -118,7 +118,7 @@ with trailing spaces, `[character ]`, `[dec ]` and `[time ]` do not. VECTOR base
 judged: `float64` and `int` give Msg 195 in the default configuration and depend on preview
 settings, like the `environment` entries of the rejected-clean ledger.
 
-### Resolved after 2.8.0
+### Resolved in 2.9.0
 
 The 2026-12-02 review of public T-SQL found these forms. The probes record them with their
 rejected neighbours on LocalDB 17.0.1000.7 at levels 100–170 in both sessions.
