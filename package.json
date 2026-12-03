@@ -2,16 +2,12 @@
   "name": "tree-sitter-mssql",
   "version": "2.9.0",
   "description": "Tree-sitter grammar for Microsoft SQL Server T-SQL",
-  "main": "bindings/node",
-  "types": "bindings/node",
   "scripts": {
-    "install": "node-gyp-build",
     "prestart": "tree-sitter build --wasm",
     "start": "tree-sitter playground",
-    "test": "node --test bindings/node/*_test.js",
-    "lint": "oxlint grammar.js grammar scripts bindings/node",
-    "format": "oxfmt grammar.js \"grammar/**/*.js\" \"scripts/*.mjs\" \"bindings/node/*.js\"",
-    "format:check": "oxfmt --check grammar.js \"grammar/**/*.js\" \"scripts/*.mjs\" \"bindings/node/*.js\""
+    "lint": "oxlint grammar.js grammar scripts",
+    "format": "oxfmt grammar.js \"grammar/**/*.js\" \"scripts/*.mjs\"",
+    "format:check": "oxfmt --check grammar.js \"grammar/**/*.js\" \"scripts/*.mjs\""
   },
   "author": "M. Reifschneider",
   "contributors": [
@@ -19,26 +15,11 @@
     "Kim Jae Seok"
   ],
   "license": "MIT",
-  "dependencies": {
-    "node-addon-api": "8.9.2",
-    "node-gyp-build": "4.8.4"
-  },
   "devDependencies": {
-    "node-gyp": "13.1.0",
     "oxfmt": "0.80.0",
     "oxlint": "1.95.0",
-    "tree-sitter": "0.25.1",
     "tree-sitter-cli": "0.27.2"
   },
-  "peerDependencies": {
-    "tree-sitter": "^0.25.0"
-  },
-  "peerDependenciesMeta": {
-    "tree-sitter": {
-      "optional": true
-    }
-  },
-  "gypfile": true,
   "type": "module",
   "repository": {
     "type": "git",
@@ -55,20 +36,7 @@
     "mssql",
     "sql-server"
   ],
-  "files": [
-    "grammar.js",
-    "grammar/**",
-    "binding.gyp",
-    "bindings/node/*",
-    "queries/*",
-    "src/**",
-    "prebuilds/**",
-    "tree-sitter.json",
-    "versions.json",
-    "NOTICE"
-  ],
   "allowScripts": {
-    "tree-sitter-cli@0.27.2": true,
-    "tree-sitter@0.25.1": true
+    "tree-sitter-cli@0.27.2": true
   }
 }

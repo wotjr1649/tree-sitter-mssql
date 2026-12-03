@@ -1,6 +1,6 @@
 # Contributing to tree-sitter-mssql
 
-A tree-sitter grammar for Microsoft SQL Server T-SQL, with Rust and Node.js bindings.
+A tree-sitter grammar for Microsoft SQL Server T-SQL, with a Rust binding.
 
 ## Before you start
 
@@ -16,7 +16,7 @@ npx tree-sitter generate --abi "$(cat ci/tree-sitter-abi.txt)" --js-runtime nati
 cargo build
 ```
 
-`--ignore-scripts` skips the package's own `node-gyp-build` install script, which needs a C++ build toolchain; `npm rebuild tree-sitter-cli` then runs only the CLI's install script, which downloads the binary of the version pinned in `package.json`. Regenerate the parser and commit the diff after any `grammar.js` change; a committed parser that has drifted from the grammar is a CI failure. On a machine without MSVC, prefix `tree-sitter test` and `tree-sitter parse` with `CC=gcc CXX=g++`.
+`--ignore-scripts` skips every install script; `npm rebuild tree-sitter-cli` then runs only the CLI's install script, which downloads the binary of the version pinned in `package.json`. Regenerate the parser and commit the diff after any `grammar.js` change; a committed parser that has drifted from the grammar is a CI failure. On a machine without MSVC, prefix `tree-sitter test` and `tree-sitter parse` with `CC=gcc CXX=g++`.
 
 ## Validation before a pull request
 

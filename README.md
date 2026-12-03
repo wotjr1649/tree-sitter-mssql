@@ -142,14 +142,13 @@ Nothing is published to crates.io, npm or any other registry. Pin a tag or commi
 The generated parser (`src/parser.c`, `src/grammar.json`, `src/node-types.json`) is committed, and
 `src/scanner.c` must be compiled alongside `src/parser.c`.
 
-For Rust, see [Using from Rust](#using-from-rust).
+Rust is the only binding (ADR-0009): see [Using from Rust](#using-from-rust).
 
 ### Requirements
 
 - The grammar crate requires Rust 1.85 or newer (edition 2024). The example above uses the tree-sitter 0.27
   runtime, whose 0.27.2 release requires Rust 1.90 or newer.
-- For Node.js, `tree-sitter` `^0.25.0` is an optional peer dependency. Building the addon from source requires Python
-  and the platform's C/C++ build tools for `node-gyp`. This repository uses Node.js 24 (`.nvmrc`).
+- Node.js 24 (`.nvmrc`) runs this repository's own scripts and the pinned tree-sitter CLI; it is not needed to use the crate.
 
 ## Using from Rust
 
@@ -196,7 +195,7 @@ parser.setLanguage(SQL);
 
 ## Repository layout
 
-Most root files sit where a tool expects them: npm, node-gyp, cargo, the tree-sitter CLI, GitHub, or an agent.
+Most root files sit where a tool expects them: npm, cargo, the tree-sitter CLI, GitHub, or an agent.
 
 | Path | What it is |
 | --- | --- |
@@ -204,7 +203,7 @@ Most root files sit where a tool expects them: npm, node-gyp, cargo, the tree-si
 | `grammar.js`, `grammar/` | Grammar source: the entry point and its rule modules |
 | `src/` | Generated parser (`parser.c`, `grammar.json`, `node-types.json`, `tree_sitter/`) and the hand-written `scanner.c` |
 | `queries/` | Tree-sitter query files (highlights, injections, …) |
-| `bindings/` | Rust crate and Node.js addon |
+| `bindings/` | Rust crate |
 | **Tests and tools** | |
 | `test/` | Corpus, fixtures, highlight and query tests, node-kind snapshot, cost baselines |
 | `oracle/` | SQL Server oracle: recorded cases and verdicts (`data/`) and the .NET runners (`runners/`) |
@@ -219,13 +218,13 @@ Most root files sit where a tool expects them: npm, node-gyp, cargo, the tree-si
 | `.github/` | CI workflows, the contribution guide (`CONTRIBUTING.md`) and the security policy (`SECURITY.md`) |
 | **Package manifests** | |
 | `tree-sitter.json` | Grammar metadata for the tree-sitter CLI |
-| `package.json`, `package-lock.json`, `binding.gyp` | npm package and Node addon build |
+| `package.json`, `package-lock.json` | Pins the tree-sitter CLI and the lint and format tools; not a published package |
 | `Cargo.toml` | Rust crate |
-| `versions.json` | Minimum SQL Server version and deprecation data per node kind, shipped in both packages ([docs/consuming.md](docs/consuming.md)) |
+| `versions.json` | Minimum SQL Server version and deprecation data per node kind, used by consumers ([docs/consuming.md](docs/consuming.md)) |
 | **Tool settings** | |
 | `ci/` | Parser ABI pin (`tree-sitter-abi.txt`), used by Verify for regeneration and ABI validation |
 | `.editorconfig`, `.gitattributes`, `.gitignore` | Editor, line-ending and ignore rules |
-| `.nvmrc` | Node.js version |
+| `.nvmrc` | Node.js version for the scripts and CLI |
 | `.oxlintrc.json`, `.oxfmtrc.json`, `.rustfmt.toml` | JavaScript lint and format, Rust format |
 
 ## How to contribute

@@ -1,6 +1,6 @@
 # tree-sitter-mssql architecture
 
-`tree-sitter-mssql` is a tree-sitter grammar for Microsoft SQL Server T-SQL. The grammar is written in JavaScript, compiled by the tree-sitter CLI into a C parser that is committed to the repository, and wrapped by Rust and Node.js bindings so editors, linters, and formatters can parse T-SQL into a concrete syntax tree.
+`tree-sitter-mssql` is a tree-sitter grammar for Microsoft SQL Server T-SQL. The grammar is written in JavaScript, compiled by the tree-sitter CLI into a C parser that is committed to the repository, and wrapped by a Rust binding so editors, linters, and formatters can parse T-SQL into a concrete syntax tree.
 
 One grammar handles supported forms across SQL Server versions without a runtime server-version switch. Some
 constructs have dedicated node kinds, and others share kinds such as `invocation`. See [docs/scope.md](scope.md)
@@ -26,11 +26,11 @@ comments, sqlcmd boundaries and external tokens for constructs such as spaced co
 
 ### [queries/](../queries)
 
-Tree-sitter query files for editors: `highlights.scm`, `indents.scm`, `injections.scm`, `locals.scm`, and `tags.scm`. Both bindings export them.
+Tree-sitter query files for editors: `highlights.scm`, `indents.scm`, `injections.scm`, `locals.scm`, and `tags.scm`. The Rust crate exports them.
 
 ### [bindings/](../bindings)
 
-`bindings/rust` is the crate (`lib.rs`, with `build.rs` compiling the C sources). `bindings/node` is the Node.js addon (`binding.cc`, `index.js`, type definitions, and its tests), built through `binding.gyp`.
+`bindings/rust` is the crate (`lib.rs`, with `build.rs` compiling the C sources). It is the only binding: ADR-0009 removed the Node addon.
 
 ### [test/](../test)
 
@@ -72,10 +72,10 @@ Hand-written documents on scope, consuming the grammar, development, and the led
 
 ## External systems and data flow
 
-The repository talks to no database or service at run time. A consumer passes T-SQL text to the parser through one of the bindings and receives a syntax tree.
+The repository talks to no database or service at run time. A consumer passes T-SQL text to the parser through the Rust crate and receives a syntax tree.
 
 ```text
-T-SQL text -> binding (Rust crate or Node addon) -> src/parser.c + src/scanner.c -> syntax tree
+T-SQL text -> Rust crate -> src/parser.c + src/scanner.c -> syntax tree
 ```
 
 Nothing is published to a registry. Consumers pin a tag or commit of this repository and build the committed
