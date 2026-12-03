@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.9.0] - 2026-12-03
+
 ### Added
 
 - tree-check: `dynamic_sql(tree, source)` returns the payloads of `EXEC('...')`, `EXECUTE('...')`, each literal operand of `EXEC('...' + @v + '...')` and `sp_executesql`'s first argument, unescaped (`N` prefix and quotes removed, `''` to `'`), with the literal's byte range and a map from each payload byte back to the source. `queries/injections.scm` is unchanged (#107).
