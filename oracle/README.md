@@ -7,8 +7,8 @@ The reference for valid T-SQL is SQL Server's own parser under `SET PARSEONLY ON
 | `data/kit/cases.jsonl` | 726 grammar-kit cases with `id`, `sha256` and `source`. See [NOTICE](data/kit/NOTICE). |
 | `data/kit/edits.jsonl`, `data/kit/route-edits.jsonl` | 353 gap histories (939 edits) and 19 route histories (40 edits) for comparing incremental and fresh parses. |
 | `data/kit/batch-rules-edits.jsonl` | The five-edit #87 history, with a recorded incremental difference at step 5. |
-| `data/probes/*.jsonl` | Engine-checked defect and surface cases, with IDs prefixed by set. The replay discovers every probe file automatically. The 43 probe sets plus the kit contribute 11,706 sources (23,412 session/case pairs). |
-| `data/verdicts/*.json` | Per-engine, per-session and per-level observations. An empty error array means acceptance. `UNSUPPORTED_CONTROL` marks source skipped by the PARSEONLY guard. Metadata records the engine, levels, session setting and case and runner hashes. LocalDB has committed ON and OFF verdicts for every set. The four Linux engines have committed ON verdicts for every set except alter-column-filestream, batch-rules, clr-member-receivers, column-constraints, event-session-values, exec-dynamic-sql, external-empty-options, graph-pseudo-column-names, if-nesting, insert-column-qualifier, key-constraint-filestream, korean, legacy-system-functions, metamorphic-whitespace, quoted-identifier, set-declare-native and type-arguments. The engine workflow measures both settings for every set. |
+| `data/probes/*.jsonl` | Engine-checked defect and surface cases, with IDs prefixed by set. The replay discovers every probe file automatically. The 44 probe sets plus the kit contribute 11,773 sources (23,546 session/case pairs). |
+| `data/verdicts/*.json` | Per-engine, per-session and per-level observations. An empty error array means acceptance. `UNSUPPORTED_CONTROL` marks source skipped by the PARSEONLY guard. Metadata records the engine, levels, session setting and case and runner hashes. LocalDB has committed ON and OFF verdicts for every set. The four Linux engines have committed ON verdicts for every set except alter-column-filestream, batch-rules, clr-member-receivers, column-constraints, convert-targets, event-session-values, exec-dynamic-sql, external-empty-options, graph-pseudo-column-names, if-nesting, insert-column-qualifier, key-constraint-filestream, korean, legacy-system-functions, metamorphic-whitespace, quoted-identifier, set-declare-native and type-arguments. The engine workflow measures both settings for every set. |
 | `runners/ParseOnly/` | The .NET 10 runner, with Microsoft.Data.SqlClient pinned by `packages.lock.json`. |
 | `data/expected.json` | The current tree-check verdict per session/case pair and edit histories whose incremental parse differs from a fresh parse. |
 | `data/rejected-clean.json` | Clean session/case pairs with no accepted engine verdict. Each entry has a reason and a class: `gap` (a check the tree can decide), `context` (depends on declarations or the catalog), `version` (unavailable in the recorded builds), `environment` (edition, platform or configuration), or `runner` (a runner limitation). Replay fails when an entry is missing or stale. |
@@ -81,6 +81,12 @@ The `type-arguments` set has 86 cases for argument lists on built-in type names 
 parameters, `RETURNS` and JSON `RETURNING`, delimited `[max]` and `"max"` sizes, and `xml`
 `CONVERT` targets, measured on LocalDB 17.0.1000.7 at levels 100–170 in both sessions: 55 accepted
 with QUOTED_IDENTIFIER ON and 52 with OFF.
+
+The `convert-targets` set has 67 cases for multi-word types (`char varying(5)`, `national char
+varying`, `double precision(5)`, `national text(5)`) and `xml(CONTENT schema.collection)` as the
+target of `CONVERT` and `TRY_CONVERT`, with comments between the words, and their rejected
+neighbours in other calls and positions, measured on LocalDB 17.0.1000.7 at levels 100–170 in both
+sessions: 38 accepted with QUOTED_IDENTIFIER ON and 37 with OFF.
 
 ## Reading the verdicts
 

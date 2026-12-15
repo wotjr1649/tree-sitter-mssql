@@ -35,6 +35,7 @@ enum TokenType {
   QUEUE_STATUS,
   QUEUE_PROCEDURE,
   QUEUE_READERS,
+  TYPE_TARGET_START,
 };
 
 // Service Broker queue option names, in TokenType order from QUEUE_ACTIVATION.
@@ -75,12 +76,12 @@ static bool is_identifier_char(int32_t c) {
          c == '_' || c == '@' || c == '#' || c == '$' || (c > 0x7f && !is_operator_space(c));
 }
 
-// Skips spaces, `--` comments, nested block comments and `;`. False at an
+// Skips spaces, `--` comments, nested block comments and, with `semicolons`, `;`. False at an
 // unterminated block comment or a lone `-` or `/`.
-static bool skip_to_next_token(TSLexer *lexer) {
+static bool skip_to_next_token(TSLexer *lexer, bool semicolons) {
   for (;;) {
     int32_t c = lexer->lookahead;
-    if (!lexer->eof(lexer) && (is_operator_space(c) || c == ';')) {
+    if (!lexer->eof(lexer) && (is_operator_space(c) || (semicolons && c == ';'))) {
       lexer->advance(lexer, false);
     } else if (c == '-') {
       lexer->advance(lexer, false);
@@ -114,7 +115,7 @@ static bool skip_to_next_token(TSLexer *lexer) {
 static bool scan_else_semicolon(TSLexer *lexer) {
   lexer->advance(lexer, false);
   lexer->mark_end(lexer);
-  if (!skip_to_next_token(lexer)) return false;
+  if (!skip_to_next_token(lexer, true)) return false;
   for (const char *word = "ELSE"; *word; word++) {
     if (lexer->lookahead != *word && lexer->lookahead != *word + 32) return false;
     lexer->advance(lexer, false);
@@ -122,6 +123,79 @@ static bool scan_else_semicolon(TSLexer *lexer) {
   if (!lexer->eof(lexer) && is_identifier_char(lexer->lookahead)) return false;
   lexer->result_symbol = ELSE_SEMICOLON;
   return true;
+}
+
+static inline bool is_letter(int32_t c) { return (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z'); }
+
+// Reads a whole word of ASCII letters, upper-cased; 0 when it is longer than `size` or another
+// identifier character follows.
+static unsigned read_word(TSLexer *lexer, char *word, unsigned size) {
+  unsigned n = 0;
+  while (is_letter(lexer->lookahead)) {
+    if (n == size) return 0;
+    int32_t c = lexer->lookahead;
+    word[n++] = (char)(c >= 'a' ? c - 32 : c);
+    lexer->advance(lexer, false);
+  }
+  return !lexer->eof(lexer) && is_identifier_char(lexer->lookahead) ? 0 : n;
+}
+
+static bool is_word(const char *word, unsigned n, const char *expected) {
+  return n == strlen(expected) && memcmp(word, expected, n) == 0;
+}
+
+// Skips one regular, bracketed or double-quoted name part.
+static bool skip_name(TSLexer *lexer) {
+  int32_t c = lexer->lookahead;
+  if (c == '[' || c == '"') {
+    int32_t close = c == '[' ? ']' : '"';
+    lexer->advance(lexer, false);
+    for (bool empty = true;; empty = false) {
+      if (lexer->eof(lexer)) return false;
+      c = lexer->lookahead;
+      lexer->advance(lexer, false);
+      if (c == close) {
+        if (lexer->lookahead != close) return !empty;
+        lexer->advance(lexer, false);
+      }
+    }
+  }
+  if (!is_letter(c) && c != '_' && c != '#' && c != '@' && !(c > 0x7f && !is_operator_space(c))) return false;
+  while (!lexer->eof(lexer) && is_identifier_char(lexer->lookahead)) lexer->advance(lexer, false);
+  return c != '@';
+}
+
+// TYPE_TARGET_START: the zero-width start of a CONVERT target that has no column-and-alias reading
+// (see _type_target in grammar/expressions.js). CHAR, CHARACTER, NCHAR or BINARY with VARYING and
+// a `(`; NATIONAL with CHAR or CHARACTER and then `(` or VARYING; NATIONAL TEXT or DOUBLE
+// PRECISION with a `(`; CONTENT or DOCUMENT with a name part and a `.`. Spaces and comments may
+// separate the words, as LocalDB 17.0.1000.7 accepts (convert-targets/*-comment*). Anything else,
+// such as `f(char)` or `CONVERT(char varying, 1)`, keeps its column-and-alias reading.
+static bool scan_type_target(TSLexer *lexer) {
+  lexer->mark_end(lexer);
+  char word[9];
+  unsigned n = read_word(lexer, word, sizeof word);
+  if (is_word(word, n, "CONTENT") || is_word(word, n, "DOCUMENT")) {
+    return skip_to_next_token(lexer, false) && skip_name(lexer) && skip_to_next_token(lexer, false) &&
+           lexer->lookahead == '.';
+  }
+  bool national = is_word(word, n, "NATIONAL");
+  bool varying = is_word(word, n, "CHAR") || is_word(word, n, "CHARACTER") ||
+                 is_word(word, n, "NCHAR") || is_word(word, n, "BINARY");
+  bool dbl = is_word(word, n, "DOUBLE");
+  if (!national && !varying && !dbl) return false;
+  if (!skip_to_next_token(lexer, false)) return false;
+  n = read_word(lexer, word, sizeof word);
+  bool character = is_word(word, n, "CHAR") || is_word(word, n, "CHARACTER");
+  if (national ? !character && !is_word(word, n, "TEXT")
+               : !is_word(word, n, dbl ? "PRECISION" : "VARYING")) {
+    return false;
+  }
+  if (!skip_to_next_token(lexer, false)) return false;
+  if (lexer->lookahead == '(') return true;
+  if (!national || !character) return false;
+  n = read_word(lexer, word, sizeof word);
+  return is_word(word, n, "VARYING");
 }
 
 // Keep joined operators on their existing lexer path and public anonymous kinds.
@@ -201,7 +275,8 @@ bool tree_sitter_mssql_external_scanner_scan(void *payload, TSLexer *lexer, cons
            valid_symbols[SPACED_NOT_LESS] || valid_symbols[SPACED_NOT_GREATER])) &&
         !(((c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z')) &&
           (valid_symbols[QUEUE_ACTIVATION] || valid_symbols[QUEUE_RETENTION] || valid_symbols[QUEUE_POISON] ||
-           valid_symbols[QUEUE_STATUS] || valid_symbols[QUEUE_PROCEDURE] || valid_symbols[QUEUE_READERS]))) {
+           valid_symbols[QUEUE_STATUS] || valid_symbols[QUEUE_PROCEDURE] || valid_symbols[QUEUE_READERS] ||
+           valid_symbols[TYPE_TARGET_START]))) {
       return false;
     }
   }
@@ -272,6 +347,14 @@ bool tree_sitter_mssql_external_scanner_scan(void *payload, TSLexer *lexer, cons
   if (valid_symbols[ELSE_SEMICOLON] && !recovering) {
     while (is_space(lexer->lookahead)) lexer->advance(lexer, true);
     if (lexer->lookahead == ';') return scan_else_semicolon(lexer);
+  }
+  if (valid_symbols[TYPE_TARGET_START] && !recovering) {
+    while (!lexer->eof(lexer) && is_operator_space(lexer->lookahead)) lexer->advance(lexer, true);
+    if (is_letter(lexer->lookahead)) {
+      if (!scan_type_target(lexer)) return false;
+      lexer->result_symbol = TYPE_TARGET_START;
+      return true;
+    }
   }
   // A queue option name is the whole word, case-insensitively, as a keyword would be. Not during error
   // recovery, where the word stays an identifier.

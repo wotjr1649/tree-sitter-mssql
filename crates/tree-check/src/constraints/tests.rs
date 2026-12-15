@@ -2451,3 +2451,49 @@ fn type_keyword_arguments_follow_the_bracketed_type_ranges() {
         assert_eq!(rules(sql), ["type-arguments"], "{sql}");
     }
 }
+
+#[test]
+fn multi_word_and_schema_types_are_only_convert_targets() {
+    // convert-targets/*: LocalDB 17.0.1000.7, levels 100-170, both sessions.
+    for sql in [
+        "SELECT CONVERT(national char varying(5), 1), TRY_CONVERT(char /* c */ varying(5), 1, 0);",
+        "SELECT CONVERT(double precision(5), 1), CONVERT(national text(5), 1);",
+        "SELECT CONVERT(national text, 1), CONVERT(national character varying, 1);",
+        "SELECT CONVERT(xml(CONTENT dbo.s), N''), CONVERT([xml](DOCUMENT [dbo] . s), N'', 1);",
+    ] {
+        assert!(!parse(sql).root_node().has_error(), "{sql}");
+        assert!(rules(sql).is_empty(), "{sql}: {:?}", rules(sql));
+    }
+    for (sql, rule) in [
+        ("SELECT ISNULL(double precision(5), 1);", "gap-call-shape"),
+        (
+            "SELECT CONVERT(1, national char varying(5));",
+            "gap-call-shape",
+        ),
+        ("SELECT dbo.CONVERT(char varying(5), 1);", "gap-call-shape"),
+        ("SELECT CONVERT(char varying(5));", "gap-call-shape"),
+        (
+            "SELECT CONVERT(DISTINCT char varying(5), 1);",
+            "gap-call-shape",
+        ),
+        ("SELECT CONVERT(int(CONTENT dbo.s), 1);", "gap-call-shape"),
+        (
+            "SELECT CONVERT(xml(CONTENT dbo.s, 1), 1);",
+            "gap-call-shape",
+        ),
+        ("SELECT f(xml(CONTENT dbo.s));", "gap-call-shape"),
+        ("SELECT CONVERT(national char(max), 1);", "type-arguments"),
+        (
+            "SELECT CONVERT(xml(CONTENT db.dbo.s), N'');",
+            "gap-name-parts",
+        ),
+        ("DECLARE @x xml(DOCUMENT db..s);", "gap-name-parts"),
+        (
+            "SELECT CAST(N'' AS xml(CONTENT a.b.c.d));",
+            "gap-name-parts",
+        ),
+    ] {
+        assert!(!parse(sql).root_node().has_error(), "{sql}");
+        assert!(rules(sql).contains(&rule), "{sql}: {:?}", rules(sql));
+    }
+}

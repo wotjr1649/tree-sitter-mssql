@@ -397,10 +397,27 @@ export default {
             alias($._rowset_connection, $.term),
             $.keyword_default,
             alias($._fulltext_language, $.term),
+            alias($._type_target, $.term),
           ),
         ),
       ),
       true,
+    ),
+
+  // The target of CONVERT and TRY_CONVERT, which parse as invocations, when it has no reading as a
+  // column and an alias: `CONVERT(national char varying(5), x)`, `CONVERT(double precision(5), x)`,
+  // or `CONTENT`/`DOCUMENT` with a qualified schema collection in `CONVERT(xml(CONTENT dbo.s), x)`.
+  // The scanner places _type_target_start only before those word sequences, so `f(char)`,
+  // `CONVERT(char varying, x)` and `xml(CONTENT s)` keep their trees and keyword tokens never
+  // compete with names elsewhere. tree-check rejects the shape outside a CONVERT target.
+  _type_target: ($) =>
+    seq(
+      $._type_target_start,
+      choice(
+        field('value', choice($.varchar, $.nvarchar, $.nchar, $.varbinary, $.double)),
+        seq(field('value', $.keyword_ntext), $._type_arguments_open, ')'),
+        seq(choice($.keyword_content, $.keyword_document), field('value', $.object_reference)),
+      ),
     ),
 
   // Match the existing LANGUAGE 'name' term/field/alias tree also for LCIDs and variables.
