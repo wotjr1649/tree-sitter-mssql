@@ -2,7 +2,7 @@
 
 ## Current oracle status
 
-The replay covers 11,574 sources and 23,148 session/case pairs. All 16,426
+The replay covers 11,620 sources and 23,240 session/case pairs. All 16,474
 engine-accepted pairs pass tree-check. The [rejected-clean ledger](../oracle/data/rejected-clean.json)
 contains 449 pairs (192 ON, 257 OFF): context 115, environment 294, version 36 and runner 4.
 There are zero entries classified as `gap`. The #87 history records one incremental difference.
@@ -149,6 +149,7 @@ The probes record them with their rejected neighbours.
 | `FILESTREAM_ON fg` after a table-level `UNIQUE` or `PRIMARY KEY` constraint, with or without `ON filegroup`, and after a column key in `ALTER TABLE … ADD`: `UNIQUE (x) ON [PRIMARY] FILESTREAM_ON fg`, `ADD x int PRIMARY KEY FILESTREAM_ON fg`; also in table variables and table types | error tree | parses; the keyword and the filegroup are two `identifier` children of the `constraint`, as after an inline `INDEX`. `ALTER TABLE t ADD x varbinary(max) FILESTREAM_ON fg` and `FILESTREAM_ON ps (x)` stay errors (Msg 102) | `key-constraint-filestream/*` |
 | A column key constraint followed by `FILESTREAM_ON` and no filegroup, such as `CREATE TABLE t (x int UNIQUE FILESTREAM_ON, y int)` (Msg 102) | clean (a bare column flag) | error tree | `key-constraint-filestream/create-column-unique-trailing-comma` |
 | A dotted name with empty parts in an INSERT column list: `INSERT t (.id)`, `(t.id)`, `(dbo.t.id)`, `(..id)`, `(db.dbo.t.id)`, `(.[id])`, `([a b].[c d])`, with any number of parts | error tree over the dot | parses; the `column` holds one `identifier` per part, as before for a plain name. `insert-column-name` rejects a variable or an undelimited `$` name after a dot (`t.@p`, `t.$node_id`; Msg 102); a name without a dot (`INSERT t ($node_id)`) and bracketed names stay valid. `MERGE … INSERT (.id)` stays an error (Msg 10739) | `insert-column-qualifier/*` |
+| `SPARSE` and `FILESTREAM` in the typed `ALTER COLUMN` form, in either order, after `COLLATE` and before `ENCRYPTED WITH` and the nullability: `ALTER COLUMN x varbinary(max) FILESTREAM NOT NULL`, `… COLLATE … SPARSE FILESTREAM NULL`, `x int SPARSE` | error tree | parses; both words are `identifier` children of the `alter_table`. `column-filestream` applies the `CREATE TABLE` column rules: another type than `varbinary(max)` (or another `MAX` type with `SPARSE`) and `ENCRYPTED WITH` reject `FILESTREAM` (Msg 102, 5508). `NOT NULL FILESTREAM`, `NULL SPARSE`, a repeated word and `COLLATE` after them stay errors; `ALTER COLUMN … ADD` and `DROP FILESTREAM` keep their rejection | `alter-column-filestream/*` |
 
 ### Remaining after the 2.8.0 review
 
@@ -156,7 +157,6 @@ SQL Server accepts these and the grammar gives an error tree. Each has an issue 
 execution and ScriptDOM evidence:
 
 - [#95](https://github.com/wotjr1649/tree-sitter-mssql/issues/95): multi-word types in `CONVERT` and `TRY_CONVERT`.
-- [#97](https://github.com/wotjr1649/tree-sitter-mssql/issues/97): `ALTER COLUMN x varbinary(max) FILESTREAM NOT NULL`.
 - [#99](https://github.com/wotjr1649/tree-sitter-mssql/issues/99): `RETURNING json(5)`, `PARSE(… AS int(5))` and `PARSE(… USING "en-US")` under QUOTED_IDENTIFIER ON.
 
 One `SPARSE` on a type with a number argument in a table type (`CREATE TYPE … AS TABLE (c varchar(40)
