@@ -126,8 +126,30 @@ fn check_syntax(tree: &Tree, source: &[u8]) -> Vec<Violation> {
                 option_gaps(node, source, &mut out);
                 constraint_replication(node, &context, &mut out);
             }
-            "keyword_xml" => {
-                xml_type_arguments(node, source, &mut out);
+            "keyword_xml"
+            | "keyword_bit"
+            | "keyword_tinyint"
+            | "keyword_smallint"
+            | "keyword_int"
+            | "keyword_bigint"
+            | "keyword_money"
+            | "keyword_smallmoney"
+            | "keyword_text"
+            | "keyword_ntext"
+            | "keyword_image"
+            | "keyword_date"
+            | "keyword_datetime"
+            | "keyword_smalldatetime"
+            | "keyword_timestamp"
+            | "keyword_rowversion"
+            | "keyword_uniqueidentifier"
+            | "keyword_json"
+            | "keyword_sql_variant"
+            | "keyword_hierarchyid"
+            | "keyword_geometry"
+            | "keyword_geography"
+            | "double" => {
+                bare_type_arguments(node, &context, source, &mut out);
             }
             "query_hint" | "table_hint" => {
                 option_gaps(node, source, &mut out);

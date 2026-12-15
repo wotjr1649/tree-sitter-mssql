@@ -1,0 +1,133 @@
+================================================================================
+Type arguments on built-in type keywords (type-arguments/declare-*: LocalDB 17.0.1000.7 levels 100-170 accept them on every type)
+================================================================================
+
+DECLARE @a int(5), @b json(max), @c bit(2, 1), @d national text(5);
+
+---
+
+(program
+  (batch
+    (statement
+      (var_declarations
+        (keyword_declare)
+        (var_declaration
+          (identifier)
+          (keyword_int)
+          (literal))
+        (var_declaration
+          (identifier)
+          (keyword_json)
+          (keyword_max))
+        (var_declaration
+          (identifier)
+          (keyword_bit)
+          (literal)
+          (literal))
+        (var_declaration
+          (identifier)
+          (keyword_ntext
+            (keyword_text))
+          (literal))))))
+
+================================================================================
+real and double precision take a precision argument (type-arguments/declare-real-*, column-real)
+================================================================================
+
+DECLARE @a real(53), @b double precision(5);
+CREATE TABLE t (c real(24));
+
+---
+
+(program
+  (batch
+    (statement
+      (var_declarations
+        (keyword_declare)
+        (var_declaration
+          (identifier)
+          (double
+            (keyword_real)
+            (literal)))
+        (var_declaration
+          (identifier)
+          (double
+            (keyword_double)
+            (keyword_precision)
+            (literal)))))
+    (statement
+      (create_table
+        (keyword_create)
+        (keyword_table)
+        name: (object_reference
+          name: (identifier))
+        (column_definitions
+          (column_definition
+            name: (identifier)
+            type: (double
+              (keyword_real)
+              (literal))))))))
+
+================================================================================
+A sized JSON return type and a sized PARSE target (#99; type-arguments/returning-array-json, parse-int)
+================================================================================
+
+SELECT JSON_ARRAY(1 RETURNING json(5)), PARSE('1' AS int(5)), CAST(1 AS int /* c */ (5));
+
+---
+
+(program
+  (batch
+    (statement
+      (query_specification
+        (select
+          (keyword_select)
+          (select_expression
+            (term
+              value: (json_array
+                (keyword_json_array)
+                (literal)
+                (returning_clause
+                  (keyword_returning)
+                  (keyword_json)
+                  (literal))))
+            (term
+              value: (cast
+                name: (keyword_parse)
+                parameter: (literal)
+                (keyword_as)
+                (keyword_int)
+                (literal)))
+            (term
+              value: (cast
+                name: (keyword_cast)
+                parameter: (literal)
+                (keyword_as)
+                (keyword_int)
+                (marginalia)
+                (literal)))))))))
+
+================================================================================
+A delimited MAX type size (#101; type-arguments/bracket-max, quoted-max-trailing-space)
+================================================================================
+
+DECLARE @a [varchar]([max]), @b varchar("max ");
+
+---
+
+(program
+  (batch
+    (statement
+      (var_declarations
+        (keyword_declare)
+        (var_declaration
+          (identifier)
+          (custom_type
+            (object_reference
+              name: (identifier))
+            size: (identifier)))
+        (var_declaration
+          (identifier)
+          (varchar
+            (keyword_varchar)
+            size: (identifier)))))))

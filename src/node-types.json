@@ -1747,6 +1747,10 @@
           "named": true
         },
         {
+          "type": "identifier",
+          "named": true
+        },
+        {
           "type": "keyword_alter",
           "named": true
         },
@@ -1800,6 +1804,10 @@
         },
         {
           "type": "keyword_json",
+          "named": true
+        },
+        {
+          "type": "keyword_max",
           "named": true
         },
         {
@@ -3460,6 +3468,10 @@
             "named": false
           },
           {
+            "type": ",",
+            "named": false
+          },
+          {
             "type": "binary",
             "named": true
           },
@@ -3489,6 +3501,10 @@
           },
           {
             "type": "float",
+            "named": true
+          },
+          {
+            "type": "identifier",
             "named": true
           },
           {
@@ -3537,6 +3553,10 @@
           },
           {
             "type": "keyword_json",
+            "named": true
+          },
+          {
+            "type": "keyword_max",
             "named": true
           },
           {
@@ -5204,6 +5224,10 @@
         "required": false,
         "types": [
           {
+            "type": "identifier",
+            "named": true
+          },
+          {
             "type": "keyword_max",
             "named": true
           },
@@ -6008,6 +6032,10 @@
           "named": true
         },
         {
+          "type": "identifier",
+          "named": true
+        },
+        {
           "type": "keyword_as",
           "named": true
         },
@@ -6057,6 +6085,10 @@
         },
         {
           "type": "keyword_json",
+          "named": true
+        },
+        {
+          "type": "keyword_max",
           "named": true
         },
         {
@@ -6300,6 +6332,10 @@
         "multiple": false,
         "required": false,
         "types": [
+          {
+            "type": "identifier",
+            "named": true
+          },
           {
             "type": "keyword_max",
             "named": true
@@ -6749,6 +6785,10 @@
             "named": false
           },
           {
+            "type": ",",
+            "named": false
+          },
+          {
             "type": "binary",
             "named": true
           },
@@ -6778,6 +6818,10 @@
           },
           {
             "type": "float",
+            "named": true
+          },
+          {
+            "type": "identifier",
             "named": true
           },
           {
@@ -6826,6 +6870,10 @@
           },
           {
             "type": "keyword_json",
+            "named": true
+          },
+          {
+            "type": "keyword_max",
             "named": true
           },
           {
@@ -7719,6 +7767,10 @@
           "named": true
         },
         {
+          "type": "identifier",
+          "named": true
+        },
+        {
           "type": "keyword_aggregate",
           "named": true
         },
@@ -7772,6 +7824,10 @@
         },
         {
           "type": "keyword_json",
+          "named": true
+        },
+        {
+          "type": "keyword_max",
           "named": true
         },
         {
@@ -9528,6 +9584,10 @@
           "named": true
         },
         {
+          "type": "identifier",
+          "named": true
+        },
+        {
           "type": "keyword_alter",
           "named": true
         },
@@ -9585,6 +9645,10 @@
         },
         {
           "type": "keyword_json",
+          "named": true
+        },
+        {
+          "type": "keyword_max",
           "named": true
         },
         {
@@ -10075,6 +10139,10 @@
           "named": true
         },
         {
+          "type": "identifier",
+          "named": true
+        },
+        {
           "type": "invocation",
           "named": true
         },
@@ -10152,6 +10220,10 @@
         },
         {
           "type": "keyword_left",
+          "named": true
+        },
+        {
+          "type": "keyword_max",
           "named": true
         },
         {
@@ -11525,6 +11597,10 @@
           "named": true
         },
         {
+          "type": "identifier",
+          "named": true
+        },
+        {
           "type": "keyword_as",
           "named": true
         },
@@ -11582,6 +11658,10 @@
         },
         {
           "type": "keyword_json",
+          "named": true
+        },
+        {
+          "type": "keyword_max",
           "named": true
         },
         {
@@ -12189,6 +12269,10 @@
         "required": false,
         "types": [
           {
+            "type": "identifier",
+            "named": true
+          },
+          {
             "type": "keyword_max",
             "named": true
           },
@@ -12280,6 +12364,10 @@
         "required": false,
         "types": [
           {
+            "type": "identifier",
+            "named": true
+          },
+          {
             "type": "keyword_max",
             "named": true
           },
@@ -12309,6 +12397,10 @@
         "multiple": false,
         "required": false,
         "types": [
+          {
+            "type": "identifier",
+            "named": true
+          },
           {
             "type": "keyword_max",
             "named": true
@@ -12473,6 +12565,10 @@
         "multiple": false,
         "required": false,
         "types": [
+          {
+            "type": "identifier",
+            "named": true
+          },
           {
             "type": "keyword_max",
             "named": true
@@ -12693,7 +12789,15 @@
       "required": true,
       "types": [
         {
+          "type": "identifier",
+          "named": true
+        },
+        {
           "type": "keyword_double",
+          "named": true
+        },
+        {
+          "type": "keyword_max",
           "named": true
         },
         {
@@ -12702,6 +12806,10 @@
         },
         {
           "type": "keyword_real",
+          "named": true
+        },
+        {
+          "type": "literal",
           "named": true
         }
       ]
@@ -15372,6 +15480,10 @@
             "named": false
           },
           {
+            "type": ",",
+            "named": false
+          },
+          {
             "type": "binary",
             "named": true
           },
@@ -15401,6 +15513,10 @@
           },
           {
             "type": "float",
+            "named": true
+          },
+          {
+            "type": "identifier",
             "named": true
           },
           {
@@ -15449,6 +15565,10 @@
           },
           {
             "type": "keyword_json",
+            "named": true
+          },
+          {
+            "type": "keyword_max",
             "named": true
           },
           {
@@ -16253,6 +16373,10 @@
         "required": false,
         "types": [
           {
+            "type": "identifier",
+            "named": true
+          },
+          {
             "type": "keyword_max",
             "named": true
           },
@@ -16661,6 +16785,10 @@
         },
         {
           "type": "keyword_json",
+          "named": true
+        },
+        {
+          "type": "keyword_max",
           "named": true
         },
         {
@@ -19584,6 +19712,10 @@
         "required": false,
         "types": [
           {
+            "type": "identifier",
+            "named": true
+          },
+          {
             "type": "keyword_max",
             "named": true
           },
@@ -19714,6 +19846,10 @@
         "required": false,
         "types": [
           {
+            "type": "identifier",
+            "named": true
+          },
+          {
             "type": "keyword_max",
             "named": true
           },
@@ -19753,6 +19889,10 @@
         "multiple": false,
         "required": false,
         "types": [
+          {
+            "type": "identifier",
+            "named": true
+          },
           {
             "type": "keyword_max",
             "named": true
@@ -20254,6 +20394,10 @@
             "named": false
           },
           {
+            "type": ",",
+            "named": false
+          },
+          {
             "type": "binary",
             "named": true
           },
@@ -20283,6 +20427,10 @@
           },
           {
             "type": "float",
+            "named": true
+          },
+          {
+            "type": "identifier",
             "named": true
           },
           {
@@ -20331,6 +20479,10 @@
           },
           {
             "type": "keyword_json",
+            "named": true
+          },
+          {
+            "type": "keyword_max",
             "named": true
           },
           {
@@ -22370,6 +22522,10 @@
           "named": true
         },
         {
+          "type": "identifier",
+          "named": true
+        },
+        {
           "type": "keyword_bigint",
           "named": true
         },
@@ -22415,6 +22571,10 @@
         },
         {
           "type": "keyword_json",
+          "named": true
+        },
+        {
+          "type": "keyword_max",
           "named": true
         },
         {
@@ -22869,6 +23029,10 @@
           "named": true
         },
         {
+          "type": "identifier",
+          "named": true
+        },
+        {
           "type": "keyword_as",
           "named": true
         },
@@ -22918,6 +23082,10 @@
         },
         {
           "type": "keyword_json",
+          "named": true
+        },
+        {
+          "type": "keyword_max",
           "named": true
         },
         {
@@ -23281,6 +23449,10 @@
           "named": true
         },
         {
+          "type": "identifier",
+          "named": true
+        },
+        {
           "type": "invocation",
           "named": true
         },
@@ -23358,6 +23530,10 @@
         },
         {
           "type": "keyword_json",
+          "named": true
+        },
+        {
+          "type": "keyword_max",
           "named": true
         },
         {
@@ -25717,6 +25893,10 @@
         "required": false,
         "types": [
           {
+            "type": "identifier",
+            "named": true
+          },
+          {
             "type": "keyword_max",
             "named": true
           },
@@ -26751,6 +26931,10 @@
           "named": true
         },
         {
+          "type": "keyword_max",
+          "named": true
+        },
+        {
           "type": "keyword_money",
           "named": true
         },
@@ -26913,6 +27097,10 @@
         "required": false,
         "types": [
           {
+            "type": "identifier",
+            "named": true
+          },
+          {
             "type": "keyword_max",
             "named": true
           },
@@ -26942,6 +27130,10 @@
         "multiple": false,
         "required": false,
         "types": [
+          {
+            "type": "identifier",
+            "named": true
+          },
           {
             "type": "keyword_max",
             "named": true

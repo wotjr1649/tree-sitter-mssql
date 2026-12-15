@@ -2420,3 +2420,34 @@ fn preorder_context_matches_tree_ancestry() {
         }
     }
 }
+
+#[test]
+fn type_keyword_arguments_follow_the_bracketed_type_ranges() {
+    // type-arguments/*: LocalDB 17.0.1000.7, levels 100-170, both sessions.
+    for sql in [
+        "DECLARE @a int(5), @b json(max), @c bit(2, 1), @d real(53), @e double precision(5);",
+        "DECLARE @a national text(8000), @b int([max]), @c [varchar]([max ]);",
+        "CREATE TABLE dbo.t (a int(8000, 2), b real(max));",
+        "SELECT JSON_ARRAY(1 RETURNING json(5)), PARSE('1' AS int(5)), CONVERT(xml(max), N'');",
+    ] {
+        assert!(!parse(sql).root_node().has_error(), "{sql}");
+        assert!(rules(sql).is_empty(), "{sql}: {:?}", rules(sql));
+    }
+    for sql in [
+        "DECLARE @v json(0);",
+        "DECLARE @v json(8001);",
+        "DECLARE @v json(1, 2);",
+        "DECLARE @v real(0);",
+        "DECLARE @v int(39, 2);",
+        "DECLARE @v int(max, 5);",
+        "CREATE TABLE dbo.t (c int(8001, 2));",
+        "CREATE TABLE dbo.t (c int(2, 5));",
+        "DECLARE @v char([max]);",
+        "SELECT JSON_ARRAY(1 RETURNING json(0));",
+        "SELECT CONVERT(xml(2, 5), N'');",
+        "SELECT CONVERT(xml(), N'');",
+    ] {
+        assert!(!parse(sql).root_node().has_error(), "{sql}");
+        assert_eq!(rules(sql), ["type-arguments"], "{sql}");
+    }
+}

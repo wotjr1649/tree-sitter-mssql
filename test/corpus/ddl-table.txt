@@ -1375,7 +1375,7 @@ ALTER INDEX ix ON dbo.t FOR (ADD p='/x' AS SQL int MAXLENGTH(20));
 
 ---
 
-(program (batch (statement (alter_index (keyword_alter) (keyword_index) name: (identifier) (keyword_on) (object_reference schema: (identifier) name: (identifier)) (keyword_for) (keyword_add) (selective_xml_path name: (identifier) (literal) (keyword_as) (keyword_sql) (ERROR (keyword_int)) (custom_type (object_reference name: (identifier)) size: (literal)))))))
+(program (batch (statement (alter_index (keyword_alter) (keyword_index) name: (identifier) (keyword_on) (object_reference schema: (identifier) name: (identifier)) (keyword_for) (keyword_add) (selective_xml_path name: (identifier) (literal) (keyword_as) (keyword_sql) (keyword_int) (ERROR) (literal))))))
 
 ================================================================================
 ddl-table/xml-path-xquery-no-type — LocalDB 17.0.1000.7 levels 100-170: rejected 102

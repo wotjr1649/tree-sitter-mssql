@@ -452,7 +452,9 @@ fn type_arg(node: Option<Node>, source: &[u8]) -> Option<TypeArg> {
     let text = upper_text(node, source);
     Some(match node.kind() {
         "keyword_max" => TypeArg::Max,
-        "field" if undelimited(&text).trim_end_matches(' ') == "MAX" => TypeArg::Max,
+        "field" | "identifier" if undelimited(&text).trim_end_matches(' ') == "MAX" => TypeArg::Max,
+        // A delimited size other than [max] or "max" (type-arguments/bracket-max-leading-space: 102).
+        "identifier" => TypeArg::Bad,
         "literal" if text.len() <= 11 && text.bytes().all(|b| b.is_ascii_digit()) => {
             TypeArg::Num(text.parse().unwrap_or(u64::MAX))
         }
@@ -568,15 +570,35 @@ pub(super) fn type_arguments(
     }
 }
 
-/// xml(n) keeps its argument beside keyword_xml: one number 1-8000 (1001, 131).
-pub(super) fn xml_type_arguments(node: Node, source: &[u8], out: &mut Vec<Violation>) {
-    let argument = node
-        .syntax_next_sibling()
-        .filter(|n| n.kind() == "(")
+/// A type keyword keeps its arguments beside it: `xml(n)`, `int(5)`, `json(max)`, `bit(2, 1)`;
+/// `double` and `real` hold them as children. The ranges are the ones of a bracketed type
+/// (batch-rules/type-argument-*): one number 1-8000 or MAX (1001, 131), two numbers p <= 38 (8000 in
+/// columns) and s <= p (2717, 131, 192, 183). xml(CONTENT schema) is not a number and passes.
+pub(super) fn bare_type_arguments(
+    node: Node,
+    context: &Context,
+    source: &[u8],
+    out: &mut Vec<Violation>,
+) {
+    let open = if node.kind() == "double" {
+        node.syntax_children(&mut node.walk())
+            .find(|n| n.kind() == "(")
+    } else {
+        node.syntax_next_sibling().filter(|n| n.kind() == "(")
+    };
+    let first = open.and_then(|n| n.syntax_next_sibling());
+    let second = first
         .and_then(|n| n.syntax_next_sibling())
-        .filter(|n| n.kind() == "literal");
-    if let Some(first) = type_arg(argument, source)
-        && type_args_invalid("OTHER", first, None, None, false)
+        .filter(|n| n.kind() == ",")
+        .and_then(|n| n.syntax_next_sibling());
+    if let Some(first) = type_arg(first, source)
+        && type_args_invalid(
+            "OTHER",
+            first,
+            type_arg(second, source),
+            None,
+            column_type(context),
+        )
     {
         out.push(violation(
             "type-arguments",
@@ -645,9 +667,12 @@ pub(super) fn convert_type_arguments(node: Node, source: &[u8], out: &mut Vec<Vi
             _ => false,
         })
     };
-    // xml(n) is checked for its number only; xml(CONTENT schema) has its own shape.
-    let invalid = if undelimited(&name).trim_end_matches(' ') == "XML" {
-        parameters.len() == 1 && value(0).is_some_and(|v| v.kind() == "literal") && ranged
+    // xml(CONTENT schema) and xml(schema) have their own shape; xml(n) and xml(max) are type
+    // arguments like any other (Msg 102, 192, 2717 for xml(5, max), xml(2, 5), xml(39, 2)).
+    let schema =
+        undelimited(&name).trim_end_matches(' ') == "XML" && value(0).is_some() && !shaped(0);
+    let invalid = if schema {
+        false
     } else {
         parameters.is_empty()
             || parameters.len() > 2
