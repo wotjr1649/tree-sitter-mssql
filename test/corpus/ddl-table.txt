@@ -1496,3 +1496,37 @@ CREATE TABLE dbo.t(c int, INDEX ix NONCLUSTERED COLUMNSTORE(c));
 ---
 
 (program (batch (statement (create_table (keyword_create) (keyword_table) name: (object_reference schema: (identifier) name: (identifier)) (column_definitions (column_definition name: (identifier) type: (keyword_int)) (constraint (keyword_index) name: (identifier) (keyword_nonclustered) (keyword_columnstore) (ordered_columns (column name: (identifier)))))))))
+
+================================================================================
+key-constraint-filestream/table-and-alter-keys — LocalDB 17.0.1000.7 levels 100-170: accepted
+================================================================================
+
+CREATE TABLE dbo.t (x int, UNIQUE (x) ON [PRIMARY] FILESTREAM_ON fg, PRIMARY KEY (x) FILESTREAM_ON "NULL");
+ALTER TABLE dbo.t ADD UNIQUE (x) WITH (FILLFACTOR = 90) FILESTREAM_ON fg;
+ALTER TABLE dbo.t ADD PRIMARY KEY (x) FILESTREAM_ON 'fg';
+ALTER TABLE dbo.t ADD x int UNIQUE FILESTREAM_ON fg;
+ALTER TABLE dbo.t ADD y int PRIMARY KEY FILESTREAM_ON fg;
+
+---
+
+(program (batch (statement (create_table (keyword_create) (keyword_table) name: (object_reference schema: (identifier) name: (identifier)) (column_definitions (column_definition name: (identifier) type: (keyword_int)) (constraint (keyword_unique) (ordered_columns (column name: (identifier))) (on_filegroup (keyword_on) (identifier)) (identifier) (identifier)) (constraint (keyword_primary) (keyword_key) (ordered_columns (column name: (identifier))) (identifier) (identifier))))) (statement (alter_table (keyword_alter) (keyword_table) (object_reference schema: (identifier) name: (identifier)) (keyword_add) (constraint (keyword_unique) (ordered_columns (column name: (identifier))) (with_options (keyword_with) (option name: (identifier) value: (literal))) (identifier) (identifier)))) (statement (alter_table (keyword_alter) (keyword_table) (object_reference schema: (identifier) name: (identifier)) (keyword_add) (constraint (keyword_primary) (keyword_key) (ordered_columns (column name: (identifier))) (identifier) (literal)))) (statement (alter_table (keyword_alter) (keyword_table) (object_reference schema: (identifier) name: (identifier)) (keyword_add) (column_definition name: (identifier) type: (keyword_int) (keyword_unique) (identifier) (identifier)))) (statement (alter_table (keyword_alter) (keyword_table) (object_reference schema: (identifier) name: (identifier)) (keyword_add) (column_definition name: (identifier) type: (keyword_int) (keyword_primary) (keyword_key) (identifier) (identifier))))))
+
+================================================================================
+key-constraint-filestream/alter-add-column-plain — LocalDB 17.0.1000.7 levels 100-170: rejected 102
+================================================================================
+
+ALTER TABLE t ADD x varbinary(max) FILESTREAM_ON fg;
+
+---
+
+(program (batch (statement (alter_table (keyword_alter) (keyword_table) (object_reference name: (identifier)) (keyword_add) (column_definition name: (identifier) type: (varbinary (keyword_varbinary) size: (keyword_max))))) (ERROR (identifier))))
+
+================================================================================
+key-constraint-filestream/create-column-unique-no-name — LocalDB 17.0.1000.7 levels 100-170: rejected 102
+================================================================================
+
+CREATE TABLE t (x int UNIQUE FILESTREAM_ON, y int);
+
+---
+
+(program (batch (statement (create_table (keyword_create) (keyword_table) name: (object_reference name: (identifier)) (column_definitions (column_definition name: (identifier) type: (keyword_int) (keyword_unique) (identifier) (ERROR) (identifier) (identifier)))))))

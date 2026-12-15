@@ -1,7 +1,7 @@
 {
-  "parser_c_bytes": 27778292,
-  "state_count": 13610,
-  "large_state_count": 4437,
+  "parser_c_bytes": 27774813,
+  "state_count": 13611,
+  "large_state_count": 4436,
   "symbol_count": 1389,
   "token_count": 628,
   "field_count": 77,
