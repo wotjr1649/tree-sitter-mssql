@@ -7,8 +7,8 @@ The reference for valid T-SQL is SQL Server's own parser under `SET PARSEONLY ON
 | `data/kit/cases.jsonl` | 726 grammar-kit cases with `id`, `sha256` and `source`. See [NOTICE](data/kit/NOTICE). |
 | `data/kit/edits.jsonl`, `data/kit/route-edits.jsonl` | 353 gap histories (939 edits) and 19 route histories (40 edits) for comparing incremental and fresh parses. |
 | `data/kit/batch-rules-edits.jsonl` | The five-edit #87 history, with a recorded incremental difference at step 5. |
-| `data/probes/*.jsonl` | Engine-checked defect and surface cases, with IDs prefixed by set. The replay discovers every probe file automatically. The 38 probe sets plus the kit contribute 11,425 sources (22,850 session/case pairs). |
-| `data/verdicts/*.json` | Per-engine, per-session and per-level observations. An empty error array means acceptance. `UNSUPPORTED_CONTROL` marks source skipped by the PARSEONLY guard. Metadata records the engine, levels, session setting and case and runner hashes. LocalDB has committed ON and OFF verdicts for every set. The four Linux engines have committed ON verdicts for every set except batch-rules, column-constraints, event-session-values, exec-dynamic-sql, external-empty-options, graph-pseudo-column-names, if-nesting, korean, legacy-system-functions, metamorphic-whitespace, quoted-identifier and set-declare-native. The engine workflow measures both settings for every set. |
+| `data/probes/*.jsonl` | Engine-checked defect and surface cases, with IDs prefixed by set. The replay discovers every probe file automatically. The 39 probe sets plus the kit contribute 11,477 sources (22,954 session/case pairs). |
+| `data/verdicts/*.json` | Per-engine, per-session and per-level observations. An empty error array means acceptance. `UNSUPPORTED_CONTROL` marks source skipped by the PARSEONLY guard. Metadata records the engine, levels, session setting and case and runner hashes. LocalDB has committed ON and OFF verdicts for every set. The four Linux engines have committed ON verdicts for every set except batch-rules, clr-member-receivers, column-constraints, event-session-values, exec-dynamic-sql, external-empty-options, graph-pseudo-column-names, if-nesting, korean, legacy-system-functions, metamorphic-whitespace, quoted-identifier and set-declare-native. The engine workflow measures both settings for every set. |
 | `runners/ParseOnly/` | The .NET 10 runner, with Microsoft.Data.SqlClient pinned by `packages.lock.json`. |
 | `data/expected.json` | The current tree-check verdict per session/case pair and edit histories whose incremental parse differs from a fresh parse. |
 | `data/rejected-clean.json` | Clean session/case pairs with no accepted engine verdict. Each entry has a reason and a class: `gap` (a check the tree can decide), `context` (depends on declarations or the catalog), `version` (unavailable in the recorded builds), `environment` (edition, platform or configuration), or `runner` (a runner limitation). Replay fails when an entry is missing or stale. |
@@ -55,6 +55,11 @@ accepted, `$nodeid`, `$fromid`, `$toid` and `$edgeid` are Msg 126. Both are meas
 The `exec-dynamic-sql` set has 66 cases for `EXEC ( … )` strings, values passed with `AT`,
 `AT DATA_SOURCE`, `WITH RESULT SETS` and a lower-case `n` before a string, measured on LocalDB
 17.0.1000.7 at levels 100–170 in both sessions: 25 accepted and 41 rejected.
+
+The `clr-member-receivers` set has 52 cases for a CLR property or method after `CASE`, a window call, an
+ODBC `{fn …}` escape, `TRIM`, `JSON_OBJECT`, `JSON_ARRAY` and `AI_GENERATE_EMBEDDINGS`, and for a member named
+by a variable or a `$` name on those receivers, measured on LocalDB 17.0.1000.7 at levels 100–170 in both sessions:
+34 accepted and 18 rejected (Msg 102). `TRIM(LEADING … FROM …)` is accepted from level 160.
 
 ## Reading the verdicts
 

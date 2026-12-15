@@ -217,6 +217,12 @@ fn clr_members_need_a_scalar_target_and_a_plain_name() {
         "SELECT geometry::Point(1, 2, 0).[$node_id];",
         "DECLARE @g geometry; SELECT @g.STCentroid().[STX];",
         "SELECT (SELECT TOP (1) g FROM dbo.t).STX;",
+        // clr-member-receivers/*: LocalDB 17.0.1000.7, levels 100-170, both sessions.
+        "SELECT CASE WHEN 1 = 1 THEN geometry::Point(1, 2, 0) END.STX.ToString();",
+        "SELECT FIRST_VALUE(g) OVER (ORDER BY i).STAsText() FROM dbo.t;",
+        "SELECT {fn IFNULL(geometry::Point(1, 2, 0), NULL)}.STCentroid().STX;",
+        "SELECT JSON_OBJECT().STX, JSON_ARRAY(1, 2).STAsText(), TRIM('a').STX;",
+        "SELECT AI_GENERATE_EMBEDDINGS('a' USE MODEL m).STX;",
         "SELECT CONVERT(nchar varying, 1);",
         "SELECT CONVERT([nchar] varying, 1);",
         "SELECT CONVERT(dbo.NCHAR VARYING, 1);",
@@ -242,6 +248,14 @@ fn clr_members_need_a_scalar_target_and_a_plain_name() {
         "SELECT ((1,2)).STX;",
         "DECLARE @p int; SELECT geometry::Point(1, 2, 0).@p;",
         "SELECT geometry::Point(1, 2, 0).STX.$node_id();",
+        "SELECT CASE WHEN 1 = 1 THEN geometry::Point(1, 2, 0) END.@p;",
+        "SELECT CASE WHEN 1 = 1 THEN geometry::Point(1, 2, 0) END.$node_id();",
+        "SELECT FIRST_VALUE(g) OVER (ORDER BY i).@p FROM dbo.t;",
+        "SELECT {fn IFNULL(geometry::Point(1, 2, 0), NULL)}.$node_id;",
+        "SELECT JSON_OBJECT().@p;",
+        "SELECT JSON_ARRAY().$node_id;",
+        "SELECT TRIM('a').@p;",
+        "SELECT AI_GENERATE_EMBEDDINGS('a' USE MODEL m).$node_id;",
     ] {
         assert!(!parse(sql).root_node().has_error(), "{sql}");
         assert_eq!(rules(sql), ["gap-scalar-shape"], "{sql}");

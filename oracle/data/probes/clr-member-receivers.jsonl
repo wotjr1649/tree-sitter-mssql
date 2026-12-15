@@ -1,0 +1,52 @@
+{"id":"clr-member-receivers/case-property","sha256":"e411e5ba191211cf940ada672e6881213b2bd8f41060bd1f02e9575fd179b1b2","source":"SELECT CASE WHEN 1=1 THEN geometry::Point(1,2,0) END.STX;\n"}
+{"id":"clr-member-receivers/case-simple-property","sha256":"449f9748f231cc7c2b85229be78a2e2a96c97f2818956003d2797722f9a4c22f","source":"SELECT CASE 1 WHEN 1 THEN geometry::Point(1,2,0) END.STX;\n"}
+{"id":"clr-member-receivers/case-else-property","sha256":"672450c1a2baa1be2859cfddea5f589fb9fd3d5b9c5b7bbeca5b3e531f61cdd1","source":"SELECT CASE WHEN 1=1 THEN g ELSE g END.STX FROM #g;\n"}
+{"id":"clr-member-receivers/case-method","sha256":"7d9c58eabca38ad45da54693dc648d5d106653ab4f5ebd30cde7278998077b31","source":"SELECT CASE WHEN 1=1 THEN geometry::Point(1,2,0) END.STAsText();\n"}
+{"id":"clr-member-receivers/case-method-argument","sha256":"01d0cda60b1fa33420de0743630bc46cd3539db808d43396354da131dc35f22a","source":"SELECT CASE WHEN 1=1 THEN geometry::Point(1,2,0) END.STDistance(geometry::Point(1,2,0));\n"}
+{"id":"clr-member-receivers/case-property-method","sha256":"65e038a52da591cb271327e98102d4b49d7636d2072168104a8e9c79e638f46b","source":"SELECT CASE WHEN 1=1 THEN geometry::Point(1,2,0) END.STX.ToString();\n"}
+{"id":"clr-member-receivers/case-method-property","sha256":"e8402841e27b4a4526a9b3d13a0fc3664b46bf3e3a46b31f87cb745c030b12bc","source":"SELECT CASE WHEN 1=1 THEN geometry::Point(1,2,0) END.STCentroid().STX;\n"}
+{"id":"clr-member-receivers/case-bracketed-property","sha256":"bb9398d1852028c89584c00e45757adef0b58d100064009c0913b32a696e667f","source":"SELECT CASE WHEN 1=1 THEN geometry::Point(1,2,0) END.[STX];\n"}
+{"id":"clr-member-receivers/window-property","sha256":"f76cd4522883b6d75979cd372398ef0dda78e79e40189a34710c91d6b441ad6d","source":"SELECT FIRST_VALUE(g) OVER (ORDER BY i).STX FROM #g;\n"}
+{"id":"clr-member-receivers/window-method","sha256":"3356f798818b9bb3d7487b0b55a659670bd685b8a7412a3158cadb1aa0409363","source":"SELECT FIRST_VALUE(g) OVER (ORDER BY i).STAsText() FROM #g;\n"}
+{"id":"clr-member-receivers/window-frame-property","sha256":"8849db36a1f7afa2018c6df8b00643e8299752681983b41d140c01b77bb9e164","source":"SELECT LAST_VALUE(g) OVER (PARTITION BY i ORDER BY i ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING).STX FROM #g;\n"}
+{"id":"clr-member-receivers/window-empty-over-property","sha256":"51e8295221ad23fe85ba44d23bf9116656cb94724540e912670506cf4613f3d7","source":"SELECT COUNT(g) OVER ().STX FROM #g;\n"}
+{"id":"clr-member-receivers/window-method-property","sha256":"fbb59d68935218c317fc1c9d80bded82fae42899dcb245e908b4e8eb2c4192fe","source":"SELECT LAG(g) OVER (ORDER BY i).STCentroid().STX FROM #g;\n"}
+{"id":"clr-member-receivers/odbc-property","sha256":"5328a3c5a0ed3e972d38afc5a9ff316a350384a972a7c1744497b7f6b04419c1","source":"SELECT {fn IFNULL(geometry::Point(1,2,0), NULL)}.STX;\n"}
+{"id":"clr-member-receivers/odbc-method","sha256":"a54fcc3dfd73466500a4b9bf0e71807e14ce25ee43292f32d6ed04c11bbcab0b","source":"SELECT {fn IFNULL(geometry::Point(1,2,0), NULL)}.STAsText();\n"}
+{"id":"clr-member-receivers/odbc-method-property","sha256":"a4e8720f5588a566caaa62515e6139876321d9e482487bce0dffd26de8194662","source":"SELECT {fn IFNULL(geometry::Point(1,2,0), NULL)}.STCentroid().STX;\n"}
+{"id":"clr-member-receivers/odbc-scalar-property","sha256":"f07a3e20c93ff6c942e83625b5a5ae98c79556ff351094a04fca6966b73f9eb3","source":"SELECT {fn UCASE('a')}.STX;\n"}
+{"id":"clr-member-receivers/json-object-property","sha256":"377f361dca8974fc5c629e0f04c14ffeb8e60b55d41d3a3cbc41d4322763faf8","source":"SELECT JSON_OBJECT().STX;\n"}
+{"id":"clr-member-receivers/json-object-method","sha256":"63a63bf0e7d7c49d81698079d28e09af0ff858ea661124bce78b812a3e9e90eb","source":"SELECT JSON_OBJECT().STAsText();\n"}
+{"id":"clr-member-receivers/json-object-arguments-property","sha256":"8fb7dde627f3a3bc70548856bd3b9a7a4908f951266f4889d1186efa14d46845","source":"SELECT JSON_OBJECT('a':1).STX;\n"}
+{"id":"clr-member-receivers/json-array-property","sha256":"3a6a4c041137969b4946526a1fac9eaa8c115aac9768edd69c69d65994122caf","source":"SELECT JSON_ARRAY().STX;\n"}
+{"id":"clr-member-receivers/json-array-method","sha256":"9e968b2a96b4e82e5b06a9ee5fb6942b10058ed57f41763b60d0d57138dbe04d","source":"SELECT JSON_ARRAY().STAsText();\n"}
+{"id":"clr-member-receivers/json-array-arguments-property","sha256":"a83fe939d688eee07d5733dce7868f705caccdde0afa21990d848797acf2671e","source":"SELECT JSON_ARRAY(1, 2).STX;\n"}
+{"id":"clr-member-receivers/trim-property","sha256":"c1adedc60f542d7de27750144498fbe296964b3d7d6af38451def43fdf4c7b29","source":"SELECT TRIM('a').STX;\n"}
+{"id":"clr-member-receivers/trim-method","sha256":"4bb5c3f9c0c29327a0666699ed4a1ec43965e1e5b1976dc931ec67fedfe293cb","source":"SELECT TRIM('a').STAsText();\n"}
+{"id":"clr-member-receivers/trim-from-property","sha256":"bcff57e75abe3b897996e780f746c4b2235b9616e5a8e70528fcab83f4d1a921","source":"SELECT TRIM(LEADING 'a' FROM 'abc').STX;\n"}
+{"id":"clr-member-receivers/trim-characters-property","sha256":"36aac973a8a98be008ad485cb147ab8fcada25fb78477547f2967ca0a9db819d","source":"SELECT TRIM('a' FROM 'abc').STX;\n"}
+{"id":"clr-member-receivers/embeddings-property","sha256":"b841b2d074e3e3b5e89ee07c12aa562b4852cc0b2c0f3e6a1d64f376195c8b3f","source":"SELECT AI_GENERATE_EMBEDDINGS('a' USE MODEL m).STX;\n"}
+{"id":"clr-member-receivers/embeddings-method","sha256":"7d28116b0e453082dd3979894b3bf78e103db25806e1fd893b0dda4df9d9c7ad","source":"SELECT AI_GENERATE_EMBEDDINGS('a' USE MODEL m).STAsText();\n"}
+{"id":"clr-member-receivers/embeddings-parameters-property","sha256":"510da085fa63b26951813cc9e46c6a63a699761f068648a544b2528f9285d6e4","source":"SELECT AI_GENERATE_EMBEDDINGS('a' USE MODEL m PARAMETERS '{}').STX;\n"}
+{"id":"clr-member-receivers/coalesce-property","sha256":"187fb5018090b07dc611cbfbee5f31dceb2b448c55e1e9a47412aea5f5870ff5","source":"SELECT COALESCE(g, g).STX FROM #g;\n"}
+{"id":"clr-member-receivers/cast-property","sha256":"d95fd0ae8f9bb69358e31bd2e8c07210a1672255d29af5ecd70b1fc70e1146ed","source":"SELECT CAST(g AS geometry).STX FROM #g;\n"}
+{"id":"clr-member-receivers/subquery-property","sha256":"a7b74c91c1811c9f53a8ed91fbd4a1d681f47b70244f9f4e11145902c77ef390","source":"SELECT (SELECT TOP (1) g FROM #g).STX;\n"}
+{"id":"clr-member-receivers/parenthesized-variable-property","sha256":"5fbeaa3a2d3ef3bee4af7326f3747afc1332826381c8e3e6ad04b9808d52d349","source":"DECLARE @g geometry; SELECT (@g).STX;\n"}
+{"id":"clr-member-receivers/case-variable-name","sha256":"b3c9450bc5d793592d4f7613303b5e0c62b086db40737f858cd1d75fcbebd40f","source":"SELECT CASE WHEN 1=1 THEN geometry::Point(1,2,0) END.@p;\n"}
+{"id":"clr-member-receivers/case-variable-method","sha256":"e4164adc1a26072d5a114419a83e555655f8e1634b24ec3c6469faa5d10802ee","source":"SELECT CASE WHEN 1=1 THEN geometry::Point(1,2,0) END.@p();\n"}
+{"id":"clr-member-receivers/case-pseudo-column","sha256":"71f6216161c11dac3b5f1aa0d2a92c00f53f83b96c15c1c6f338ddc5a545ff12","source":"SELECT CASE WHEN 1=1 THEN geometry::Point(1,2,0) END.$node_id;\n"}
+{"id":"clr-member-receivers/case-pseudo-column-method","sha256":"2f0ab5d15761c86d951ec36fc7e1b20a2b32de8aee9f46e069f93f9dbba5ac0e","source":"SELECT CASE WHEN 1=1 THEN geometry::Point(1,2,0) END.$node_id();\n"}
+{"id":"clr-member-receivers/case-no-member","sha256":"b64b64e832dbfadea61abb89dd4feee1da8beaa523d118e7a2d9773ac055d96f","source":"SELECT CASE WHEN 1=1 THEN geometry::Point(1,2,0) END.;\n"}
+{"id":"clr-member-receivers/case-double-dot","sha256":"4d8ce1cc150f21a9fa2c5ada40bb80090e66f73349f57fece0887a93fe5cb289","source":"SELECT CASE WHEN 1=1 THEN geometry::Point(1,2,0) END..STX;\n"}
+{"id":"clr-member-receivers/window-variable-name","sha256":"c5dcacc5d7f3fbb59c7c34851cd8a5d789e22698d94f65ea9dbc6bb6267cf568","source":"SELECT FIRST_VALUE(g) OVER (ORDER BY i).@p FROM #g;\n"}
+{"id":"clr-member-receivers/window-pseudo-column","sha256":"420f392ac3ddeba29689d1d9af18f71b6fca47a4075fdbcc2803169d550d2ea3","source":"SELECT FIRST_VALUE(g) OVER (ORDER BY i).$node_id FROM #g;\n"}
+{"id":"clr-member-receivers/odbc-variable-name","sha256":"3e11fe03d6d443a4b4d1bee6774a02b917cd0090b5b6cf0ec2bef01f23d41174","source":"SELECT {fn IFNULL(geometry::Point(1,2,0), NULL)}.@p;\n"}
+{"id":"clr-member-receivers/odbc-pseudo-column","sha256":"96f91f3c21389b25eb14c2f1e6946d4d66e78783a0b0fa4c6af68db0fd894948","source":"SELECT {fn IFNULL(geometry::Point(1,2,0), NULL)}.$node_id;\n"}
+{"id":"clr-member-receivers/json-object-variable-name","sha256":"7bfedda3fa11c34c222b13026589c537ee630e044d8155d520236bd1a5995a43","source":"SELECT JSON_OBJECT().@p;\n"}
+{"id":"clr-member-receivers/json-object-pseudo-column","sha256":"a3145a1c0d548157ec0160c42e08111505595d9a16aec3297d867551d3da637f","source":"SELECT JSON_OBJECT().$node_id;\n"}
+{"id":"clr-member-receivers/json-array-variable-name","sha256":"e098a07d35460b1a09b8f233888628c24cd52f1417131ee4e4084b762f9a61ef","source":"SELECT JSON_ARRAY().@p;\n"}
+{"id":"clr-member-receivers/json-array-pseudo-column","sha256":"0244207137519a5a8a386a84e28b2df62e9850e336514ebe4d037894a3e90f6a","source":"SELECT JSON_ARRAY().$node_id;\n"}
+{"id":"clr-member-receivers/trim-variable-name","sha256":"721cefa7c1a6491b718811dca522acdbbbcfcb27577d3d593af2974fe838decd","source":"SELECT TRIM('a').@p;\n"}
+{"id":"clr-member-receivers/trim-pseudo-column","sha256":"6cfd2e201ecef1c4d97588f4540344ec5dd3c47cb885de1ca922fb8087d76d8e","source":"SELECT TRIM('a').$node_id;\n"}
+{"id":"clr-member-receivers/embeddings-variable-name","sha256":"e1d07b971f0935d5cfc441366aebd43e400c929369cd410170ee684272fa7bef","source":"SELECT AI_GENERATE_EMBEDDINGS('a' USE MODEL m).@p;\n"}
+{"id":"clr-member-receivers/embeddings-pseudo-column","sha256":"398ccc97f01df700198325207bbbe606440b6e6272d59b608d64ca0fac5f7efb","source":"SELECT AI_GENERATE_EMBEDDINGS('a' USE MODEL m).$node_id;\n"}

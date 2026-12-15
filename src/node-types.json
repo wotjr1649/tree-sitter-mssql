@@ -19439,6 +19439,14 @@
       "required": true,
       "types": [
         {
+          "type": "ai_generate_embeddings",
+          "named": true
+        },
+        {
+          "type": "case",
+          "named": true
+        },
+        {
           "type": "cast",
           "named": true
         },
@@ -19447,7 +19455,19 @@
           "named": true
         },
         {
+          "type": "json_array",
+          "named": true
+        },
+        {
+          "type": "json_object",
+          "named": true
+        },
+        {
           "type": "method_call",
+          "named": true
+        },
+        {
+          "type": "odbc_function_escape",
           "named": true
         },
         {
@@ -19460,6 +19480,14 @@
         },
         {
           "type": "subquery",
+          "named": true
+        },
+        {
+          "type": "trim",
+          "named": true
+        },
+        {
+          "type": "window_function",
           "named": true
         }
       ]
@@ -21585,6 +21613,14 @@
       "required": true,
       "types": [
         {
+          "type": "ai_generate_embeddings",
+          "named": true
+        },
+        {
+          "type": "case",
+          "named": true
+        },
+        {
           "type": "cast",
           "named": true
         },
@@ -21593,7 +21629,19 @@
           "named": true
         },
         {
+          "type": "json_array",
+          "named": true
+        },
+        {
+          "type": "json_object",
+          "named": true
+        },
+        {
           "type": "method_call",
+          "named": true
+        },
+        {
+          "type": "odbc_function_escape",
           "named": true
         },
         {
@@ -21606,6 +21654,14 @@
         },
         {
           "type": "subquery",
+          "named": true
+        },
+        {
+          "type": "trim",
+          "named": true
+        },
+        {
+          "type": "window_function",
           "named": true
         }
       ]
