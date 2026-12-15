@@ -262,7 +262,8 @@ export default {
       field('parameter', $._expression),
       $.keyword_as,
       $._type,
-      optional(seq($.keyword_using, $.literal)),
+      // PARSE's culture is any scalar expression (parse-culture/*).
+      optional(seq($.keyword_using, $._expression)),
     ),
 
   exists: ($) => seq($.keyword_exists, $.subquery),

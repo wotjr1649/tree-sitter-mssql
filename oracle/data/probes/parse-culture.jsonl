@@ -1,0 +1,25 @@
+{"id":"parse-culture/literal","sha256":"58ae2c948300990eb89d916e4403766326c2808f0348f18e2646cb08eb61a326","source":"SELECT PARSE('1' AS int USING 'en-US');\n"}
+{"id":"parse-culture/unicode-literal","sha256":"f831341260e4c1ab0abc86b548437bba52ac65554c0044c92e87ac34873b159e","source":"SELECT PARSE('1' AS int USING N'en-US');\n"}
+{"id":"parse-culture/double-quoted","sha256":"0e7a97bfdea1c6da7dceb8114b518bdc414a8cb1bff1be662f4d3972cbb79299","source":"SELECT PARSE('1' AS int USING \"en-US\");\n"}
+{"id":"parse-culture/double-quoted-bound-column","sha256":"b00c9f255942c9be2ef10521b08274f858f5696d4b509d4587f943fa33e134cd","source":"CREATE TABLE #culture ([en-US] nvarchar(5));\nINSERT #culture VALUES (N'en-US');\nSELECT PARSE('1' AS int USING \"en-US\") FROM #culture;\n"}
+{"id":"parse-culture/bracketed","sha256":"66e6a5e8c5c8dcb5a880b208611ccf033b33409bae4965d49a32467196243fc7","source":"SELECT PARSE('1' AS int USING [en-US]);\n"}
+{"id":"parse-culture/column","sha256":"e9b7acce2cac9706d8ac87f03a8f7deb21f641fa25b6271a921e08339ed51714","source":"SELECT PARSE('1' AS int USING culture);\n"}
+{"id":"parse-culture/qualified-column","sha256":"15dcf87f876fb74a02551fb7d5d279ebb51ba5776931d48fa1d97d38f0491ac5","source":"SELECT PARSE('1' AS int USING t.culture) FROM t;\n"}
+{"id":"parse-culture/variable","sha256":"4e0a9eaff15f51f906bafb539919b8aa9ed6afc031e15ac155f0cec7991ff792","source":"DECLARE @c nvarchar(5) = N'en-US';\nSELECT PARSE('1' AS int USING @c);\n"}
+{"id":"parse-culture/try-parse-variable","sha256":"283d3ed14cfa15880885c2d7181d0a3c1724c828fcfef89df8ea003be43a715c","source":"DECLARE @c nvarchar(5) = N'en-US';\nSELECT TRY_PARSE('1' AS int USING @c);\n"}
+{"id":"parse-culture/where-variable","sha256":"b8cadf301ba8ff45d1f88dc7a262f20a7e944c4062994759e99d36a4da032577","source":"DECLARE @c nvarchar(5) = N'en-US';\nSELECT 1 WHERE PARSE('1' AS int USING @c) = 1;\n"}
+{"id":"parse-culture/system-variable","sha256":"22e1eb667dabd7a06883fc6d41654855b9768cbcdf41312909b7e7fac41a0c44","source":"SELECT PARSE('1' AS int USING @@LANGUAGE);\n"}
+{"id":"parse-culture/parenthesized-concatenation","sha256":"f2de73bd65549378eedd152afb4311f904c71f687816ed5071874f392b3a11ba","source":"SELECT PARSE('1' AS int USING ('en' + '-US'));\n"}
+{"id":"parse-culture/concatenation","sha256":"58712c58bfbc236bad43ffaedeea7c4f4aa64a4838f2bd3c1ab2d2ce96ecc514","source":"SELECT PARSE('1' AS int USING 'en' + '-US');\n"}
+{"id":"parse-culture/function","sha256":"af65361940b87fb4ae7204735e09470e2ca52499abcb7495beb824f0337b16bf","source":"SELECT PARSE('1' AS int USING LOWER('en-US'));\n"}
+{"id":"parse-culture/number","sha256":"6a728f77cc53d7e76b4e184a76e0d7fec42f6b175a680d3b70ad0b3796f7290a","source":"SELECT PARSE('1' AS int USING 1);\n"}
+{"id":"parse-culture/negative-number","sha256":"41ecf320f3af02aad3f0bca8677345160884a4b23fd06abcd138ba0e2a0eaf52","source":"SELECT PARSE('1' AS int USING -1);\n"}
+{"id":"parse-culture/null","sha256":"37d22c7b6a466cda50a492ea65da2b2dc46b520b105bb43b036841d40c2f21e2","source":"SELECT PARSE('1' AS int USING NULL);\n"}
+{"id":"parse-culture/subquery","sha256":"d2e954cdebb472daca7d3ef7cde2a8c2c37254afd7967da62ebbe34753ed38df","source":"SELECT PARSE('1' AS int USING (SELECT 'en-US'));\n"}
+{"id":"parse-culture/case","sha256":"7cd7af4deaafff1edeff70f6a23589a7e857199bfd43af93e9eda243556f707b","source":"SELECT PARSE('1' AS int USING CASE WHEN 1 = 1 THEN 'en-US' END);\n"}
+{"id":"parse-culture/collate","sha256":"4fbd9d95238282c431f91f48508c15d5e95a2c6a65d972666d536dec5a11b970","source":"SELECT PARSE('1' AS int USING 'en-US' COLLATE Latin1_General_CI_AS);\n"}
+{"id":"parse-culture/empty","sha256":"cea632c6f8c73f720b4366bdb4a0be35b4b3a49d7248e37a67d58fde7eaac137","source":"SELECT PARSE('1' AS int USING);\n"}
+{"id":"parse-culture/two-values","sha256":"85d061f1d6eea9df3554e5012fb52829532bd05ba1ad244d97f11cd7540c7c8b","source":"SELECT PARSE('1' AS int USING 'a', 'b');\n"}
+{"id":"parse-culture/default","sha256":"d24df54bc8c6c4b81f3149a633c09d4d535127296c0e82b9d10148e63fdc9528","source":"SELECT PARSE('1' AS int USING DEFAULT);\n"}
+{"id":"parse-culture/cast-variable","sha256":"6a5e269ab0feec945ff79ade3378cf6483ca1b35b99b1b15a3ffa2f639d06eef","source":"DECLARE @c nvarchar(5) = N'en-US';\nSELECT CAST('1' AS int USING @c);\n"}
+{"id":"parse-culture/try-cast-column","sha256":"b6492d9c83c0d2dbd1f43995b911e2763521e0f712cfa02c116d3f66bf93a4ce","source":"SELECT TRY_CAST('1' AS int USING culture);\n"}

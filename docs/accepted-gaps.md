@@ -2,7 +2,7 @@
 
 ## Current oracle status
 
-The replay covers 11,773 sources and 23,546 session/case pairs. All 16,656
+The replay covers 11,798 sources and 23,596 session/case pairs. All 16,696
 engine-accepted pairs pass tree-check. The [rejected-clean ledger](../oracle/data/rejected-clean.json)
 contains 449 pairs (192 ON, 257 OFF): context 115, environment 294, version 36 and runner 4.
 There are zero entries classified as `gap`. The #87 history records one incremental difference.
@@ -154,6 +154,7 @@ The probes record them with their rejected neighbours.
 | A multi-word type with a length or a third word as the first argument of `CONVERT` or `TRY_CONVERT`: `CONVERT(char varying(5), 1)`, `CONVERT(national char varying, 1)`, `CONVERT(national character(5), 1)`, `CONVERT(double precision(5), 1)`, `CONVERT(national text(5), 1)`, with comments between the words ([#95](https://github.com/wotjr1649/tree-sitter-mssql/issues/95)) | error tree | parses as the type node of a declaration; the other functions and positions are rejected (Msg 156, 102) | `convert-targets/*-varying*`, `national-*`, `double-precision-length`, `*-comment*` |
 | `CONVERT(xml(CONTENT dbo.s), …)` and `DOCUMENT`, bracketed, quoted (ON) or with spaces and comments around the dot ([#101](https://github.com/wotjr1649/tree-sitter-mssql/issues/101)) | error tree | parses as `CONTENT` beside an `object_reference`, as in a declaration; three or four parts are rejected in every `xml` type position (Msg 117) | `convert-targets/xml-*` |
 | `CONVERT(national text, 1)` | `gap-reserved-name` | valid, as `CONVERT(national char, 1)` already was | `convert-targets/national-text-bare` |
+| A `PARSE` or `TRY_PARSE` culture other than a string literal: `USING "en-US"` under QUOTED_IDENTIFIER ON, a column, variable, `@@` variable, number, `NULL`, concatenation, call, subquery, `CASE` or `COLLATE` ([#99](https://github.com/wotjr1649/tree-sitter-mssql/issues/99)) | error tree | parses as the expression; an empty or two-value culture and `DEFAULT` keep an error tree (Msg 102, 156), and `query-cast-using` still rejects `USING` on `CAST` | `parse-culture/*` |
 | `DECLARE @x int` followed by a parenthesized query on the next line | clean | error tree: the parenthesis opens the type's argument list, as it already did after `varchar`; SQL Server rejects it (Msg 156) | `type-arguments/declare-int-then-parenthesized-select` |
 
 PARSEONLY also accepts a second number on the types that already take one argument
@@ -166,7 +167,6 @@ Adding the second argument to those ten rules costs about 180 parse states, so i
 SQL Server accepts these and the grammar gives an error tree. Each has an issue with the engine,
 execution and ScriptDOM evidence:
 
-- [#99](https://github.com/wotjr1649/tree-sitter-mssql/issues/99): `PARSE(… USING "en-US")` under QUOTED_IDENTIFIER ON and other culture expressions.
 
 One `SPARSE` on a type with a number argument in a table type (`CREATE TYPE … AS TABLE (c varchar(40)
 SPARSE)`) is accepted without a measurement.

@@ -1,0 +1,81 @@
+================================================================================
+A PARSE culture given by a quoted name or a variable (#99; parse-culture/double-quoted, try-parse-variable)
+================================================================================
+
+SELECT PARSE('1' AS int USING "en-US"), TRY_PARSE(@s AS date USING @culture);
+
+---
+
+(program
+  (batch
+    (statement
+      (query_specification
+        (select
+          (keyword_select)
+          (select_expression
+            (term
+              value: (cast
+                name: (keyword_parse)
+                parameter: (literal)
+                (keyword_as)
+                (keyword_int)
+                (keyword_using)
+                (field
+                  name: (identifier))))
+            (term
+              value: (cast
+                name: (keyword_try_parse)
+                parameter: (field
+                  name: (identifier))
+                (keyword_as)
+                (keyword_date)
+                (keyword_using)
+                (field
+                  name: (identifier))))))))))
+
+================================================================================
+A PARSE culture given by an expression (#99; parse-culture/concatenation, case)
+================================================================================
+
+SELECT PARSE('1' AS money USING N'de-' + @region), PARSE('1' AS int USING CASE WHEN @a = 1 THEN 'en-US' ELSE 'de-DE' END);
+
+---
+
+(program
+  (batch
+    (statement
+      (query_specification
+        (select
+          (keyword_select)
+          (select_expression
+            (term
+              value: (cast
+                name: (keyword_parse)
+                parameter: (literal)
+                (keyword_as)
+                (keyword_money)
+                (keyword_using)
+                (binary_expression
+                  left: (literal)
+                  right: (field
+                    name: (identifier)))))
+            (term
+              value: (cast
+                name: (keyword_parse)
+                parameter: (literal)
+                (keyword_as)
+                (keyword_int)
+                (keyword_using)
+                (case
+                  (keyword_case)
+                  (when_clause
+                    (keyword_when)
+                    condition: (binary_expression
+                      left: (field
+                        name: (identifier))
+                      right: (literal))
+                    (keyword_then)
+                    result: (literal))
+                  (keyword_else)
+                  else: (literal)
+                  (keyword_end))))))))))
