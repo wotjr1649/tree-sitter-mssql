@@ -1,0 +1,58 @@
+{"id":"insert-column-qualifier/empty-qualifier","sha256":"13ed35ed7656aac1a898ab1369a959e36b1b141338218134a74ce6fa17f2d39c","source":"INSERT t (.id) VALUES (1);\n"}
+{"id":"insert-column-qualifier/table-qualifier","sha256":"cc1d381e1e18ab8a06183a6ef881d1395e14cb1ec705bdf02530a7422d4f4791","source":"INSERT t (t.id) VALUES (1);\n"}
+{"id":"insert-column-qualifier/schema-table-qualifier","sha256":"cb7bef8e502546e2afb42b771be0fab699d142bfb721b2469d10fab316bc948b","source":"INSERT t (dbo.t.id) VALUES (1);\n"}
+{"id":"insert-column-qualifier/empty-schema-qualifier","sha256":"230b231c759979517d473f8bb66d0a6ca4adf04bc7749d1bf6486d78d6662dbb","source":"INSERT t (..id) VALUES (1);\n"}
+{"id":"insert-column-qualifier/database-schema-table-qualifier","sha256":"7d86cb0714f554666e75dc67aef2d4bb199ff2167495d550b93a8bea9f1f58d3","source":"INSERT t (db.dbo.t.id) VALUES (1);\n"}
+{"id":"insert-column-qualifier/server-database-schema-table-qualifier","sha256":"d212ee9c8b2e50de989f9fec1faed0a81b5c1beb4d53eb77effcc74410dc0e7d","source":"INSERT t (srv.db.dbo.t.id) VALUES (1);\n"}
+{"id":"insert-column-qualifier/five-part-qualifier","sha256":"2bc323865f5e2fcd621c00db32fec61c9cf92509aede7676fd02a148fde27965","source":"INSERT t (a.b.c.d.id) VALUES (1);\n"}
+{"id":"insert-column-qualifier/six-part-qualifier","sha256":"2234126e8d3c759055c3052c1ce055a964df9e311a9e606cce9ffd98d1c51dea","source":"INSERT t (a.b.c.d.e.id) VALUES (1);\n"}
+{"id":"insert-column-qualifier/eight-part-qualifier","sha256":"622e09a2e647264d19f8be235b22988d3c4add43b816ebbb566246df684b943e","source":"INSERT t (a.b.c.d.e.f.g.id) VALUES (1);\n"}
+{"id":"insert-column-qualifier/bracketed-qualifier","sha256":"d1b94d0b78e593ef71e482ff308f82cfb15dc38e1edcfc0dd6c80e6075de14e0","source":"INSERT t ([t].id) VALUES (1);\n"}
+{"id":"insert-column-qualifier/bracketed-column-empty-qualifier","sha256":"c379adac23cddff91953109f86a2144be247d515038b18e06e1d7979793f030e","source":"INSERT t (.[id]) VALUES (1);\n"}
+{"id":"insert-column-qualifier/bracketed-all-parts","sha256":"16ab19c402ea620fe847aa2c9238e8a7b516d7e67d67645c83602208caf3ffbc","source":"INSERT t ([dbo].[t].[id]) VALUES (1);\n"}
+{"id":"insert-column-qualifier/bracketed-spaced-parts","sha256":"0ecd8b1b5d15b275289242a48cd19c8f490fd75a4557342c599f6574317ed4c8","source":"INSERT t ([a b].[c d].[e f]) VALUES (1);\n"}
+{"id":"insert-column-qualifier/empty-table-part","sha256":"8d6a70d4fac317f3c1e2e5f8dd5a27bcc73f5559eb64cd2ff502c045ecafb177","source":"INSERT t (dbo..id) VALUES (1);\n"}
+{"id":"insert-column-qualifier/empty-database-part","sha256":"70caaf9ab15913be9241dc36c6d62000146a8bb8e7827f61a28e675d98df9688","source":"INSERT t (db..t.id) VALUES (1);\n"}
+{"id":"insert-column-qualifier/three-empty-parts","sha256":"d8276491439478489cf68878c6a44c06d4cdfca46d59cbfa841b58f2581fdcb1","source":"INSERT t (...id) VALUES (1);\n"}
+{"id":"insert-column-qualifier/empty-then-table","sha256":"dc5e59d7e176a28f0859b413b715ac27324442e04e5b56af2cf2fcc96c62c85c","source":"INSERT t (.t.id) VALUES (1);\n"}
+{"id":"insert-column-qualifier/empty-then-schema-table","sha256":"e549365fa56dfbd08ddfa82ebee4ac166ee6d9e0ba576443ffa818678eb5da04","source":"INSERT t (.dbo.t.id) VALUES (1);\n"}
+{"id":"insert-column-qualifier/only-dots-column","sha256":"b6954b1c8dd431840bf41519d7bdb866710a960cc569a80874335bb2e4efc22f","source":"INSERT t (a.b.) VALUES (1);\n"}
+{"id":"insert-column-qualifier/empty-middle-parts","sha256":"f95978ac6a4b39761cc9fbf0333ed670eb576058f17b2e89650cf55b6552eae5","source":"INSERT t (a..b.c) VALUES (1);\n"}
+{"id":"insert-column-qualifier/qualifier-list","sha256":"003e153445313135a02b229d4e535cc6e6651abee7f83a54ad1b6a84e6411029","source":"INSERT t (a, t.b, .c) VALUES (1, 2, 3);\n"}
+{"id":"insert-column-qualifier/spaced-qualifier","sha256":"4e5c1e3006e904f71bd1c09d1e98c3ba6a73130d62263693bf4d366afe6272eb","source":"INSERT t ( t . id ) VALUES (1);\n"}
+{"id":"insert-column-qualifier/spaced-empty-qualifier","sha256":"85014bca0c9393b5ad6b24c27bc1a12734672a10137be7919bcd05b36611865c","source":"INSERT t ( . id ) VALUES (1);\n"}
+{"id":"insert-column-qualifier/comment-qualifier","sha256":"6ac95c3c79bda0680e01dab7b2c515cec9f597886d3b0d8413a3c222efdd6075","source":"INSERT t (t/**/.id) VALUES (1);\n"}
+{"id":"insert-column-qualifier/into-select","sha256":"e1bd53748df5c3ceaa606aeca3ffbe1cd447ec8ddf3066d7438cb020d0ac367b","source":"INSERT INTO t (.id) SELECT 1;\n"}
+{"id":"insert-column-qualifier/into-exec","sha256":"1e765566b4fd42b86b25eabfe03cfa95380a06d1346ee16d36c83c86f22ec6da","source":"INSERT INTO t (t.id) EXEC p;\n"}
+{"id":"insert-column-qualifier/output-clause","sha256":"e7f810492b80a70217721251065f34167c1b8ca182ef711c24d50fac44123428","source":"INSERT t (.id) OUTPUT inserted.id VALUES (1);\n"}
+{"id":"insert-column-qualifier/table-hint","sha256":"79642c56e24572152dc9b4e1c0bd8a9b848f8d366592226eca29a2fe8531e937","source":"INSERT t WITH (TABLOCK) (t.id) VALUES (1);\n"}
+{"id":"insert-column-qualifier/top-into","sha256":"4847397eebab4a9bf614e3b8d87aa4b79217857fb60943033199e429a2e6a3ee","source":"INSERT TOP (1) INTO t (.id) SELECT 1;\n"}
+{"id":"insert-column-qualifier/openquery-target","sha256":"0bc44c40f293aec37f2a560c4019a1e5c4e47b6efc48de3f66d612842a2dcd03","source":"INSERT OPENQUERY(s, 'SELECT id FROM t') (.id) VALUES (1);\n"}
+{"id":"insert-column-qualifier/default-values","sha256":"7cbc21194d4b7dca2aef54c76a82ac878b92cf9f150af703adee462a4d38fc3a","source":"INSERT t (.id) DEFAULT VALUES;\n"}
+{"id":"insert-column-qualifier/period-column","sha256":"5cc8adc67ee834cac6c58c671d0a0ac7c07973b53286b4c69a5def7cf9d58296","source":"INSERT t (t.period) VALUES (1);\n"}
+{"id":"insert-column-qualifier/empty-period-column","sha256":"1f349b2ac8f63f95873cb20a4a9e2bd441399f7a85acf01a5b1a886af15d1107","source":"INSERT t (.period) VALUES (1);\n"}
+{"id":"insert-column-qualifier/connection-column","sha256":"6981e8938b43c60a7621211def2259920748c422072dcd396cd27962471c0e3c","source":"INSERT t (t.connection) VALUES (1);\n"}
+{"id":"insert-column-qualifier/keyword-column","sha256":"3220fcf994d66dd913906d7fa14ce12dfc8c67397511448775791bb9bc371074","source":"INSERT t (t.select) VALUES (1);\n"}
+{"id":"insert-column-qualifier/bracketed-keyword-column","sha256":"52c5ee5047422128e998a2d7140799dc9565cce47ea276d9d0f799fd241096e3","source":"INSERT t (t.[select]) VALUES (1);\n"}
+{"id":"insert-column-qualifier/variable-column","sha256":"382aaaade3d6bd45aae9cc55722907e413439b5ee024c489bee7f3c42642d82d","source":"INSERT t (t.@p) VALUES (1);\n"}
+{"id":"insert-column-qualifier/pseudo-column","sha256":"e0f7b6202905624dcfac3e7e4aaec5fd03c06ca74b345490d69eb03bf8dde1be","source":"INSERT t (t.$node_id) VALUES (1);\n"}
+{"id":"insert-column-qualifier/leading-dot-variable","sha256":"7e78d18c09c31d58c4041d59fd352370562f59b0dd64e72f16b4528453665887","source":"INSERT t (.@p) VALUES (1);\n"}
+{"id":"insert-column-qualifier/leading-dot-pseudo-column","sha256":"c42c3fdf796b182c84eb1747266e63a1f2b2d73a011bb1bee3ee3cbbf78c7b5f","source":"INSERT t (.$node_id) VALUES (1);\n"}
+{"id":"insert-column-qualifier/qualified-pseudo-column","sha256":"2ef1283b476fc9a8dfc2526b4a95e6504f7df7838c0b5389a44c784ef248e95f","source":"INSERT t (a.b.$node_id) VALUES (1);\n"}
+{"id":"insert-column-qualifier/plain-pseudo-column","sha256":"a8a4e60fcc0ba05c5ad03663fd23156d21055e21daa435b8314d118783edec45","source":"INSERT t ($node_id) VALUES (1);\n"}
+{"id":"insert-column-qualifier/bracketed-pseudo-column","sha256":"538ce12acf9e1bcd39fe87ec98272b53483177cea8d3474fb8329f9932505d5d","source":"INSERT t (t.[$node_id], t.[@p]) VALUES (1, 2);\n"}
+{"id":"insert-column-qualifier/trailing-dot","sha256":"fac873bf6a20c99320e929429beab961c194c9b82c7451be836989908eefd61b","source":"INSERT t (t.) VALUES (1);\n"}
+{"id":"insert-column-qualifier/dot-only","sha256":"b6dd19365ec0f11d269eaa25218e70f384cfc4bd55562aa7ffdef0efec04d825","source":"INSERT t (.) VALUES (1);\n"}
+{"id":"insert-column-qualifier/star-column","sha256":"e2f2c8cd70146c24889a2971aee66fd208d266bcaf4d9f801243bfe5b9ccab57","source":"INSERT t (t.*) VALUES (1);\n"}
+{"id":"insert-column-qualifier/number-column","sha256":"7e151d15688c91e2c5847ff4f34cd5aaedc7e18b80275c244e33408ab57ab091","source":"INSERT t (t.1) VALUES (1);\n"}
+{"id":"insert-column-qualifier/double-dot-after","sha256":"0033fa833052e091d00dbc56e0cd302d03ca8c462ce8caa132b8b822623930ce","source":"INSERT t (t..) VALUES (1);\n"}
+{"id":"insert-column-qualifier/merge-empty-qualifier","sha256":"74b05460c0064003784760463c79223f5af8e7766cef9e84b1706959da55cb43","source":"MERGE t USING s ON 1=1 WHEN NOT MATCHED THEN INSERT (.id) VALUES (1);\n"}
+{"id":"insert-column-qualifier/merge-table-qualifier","sha256":"38ab0455f062f50d0e9fafa8d47a67c89973fd2eb08f3825b497118199f51562","source":"MERGE t USING s ON 1=1 WHEN NOT MATCHED THEN INSERT (t.id) VALUES (1);\n"}
+{"id":"insert-column-qualifier/alias-column-list-empty-qualifier","sha256":"81849e660ed37e3ac7abb73f9f42c83ac1f6a68e842dac4ad08edb478597252f","source":"SELECT * FROM t AS a (.id);\n"}
+{"id":"insert-column-qualifier/alias-column-list-qualifier","sha256":"9899637a69ba237fc294db362d243d311325b87fdfd3a03c4ac28b93f3a383ab","source":"SELECT * FROM t AS a (t.id);\n"}
+{"id":"insert-column-qualifier/cte-column-list-empty-qualifier","sha256":"96484702a59fe197c48789ab0dfeaa92fade7a570e1f0141325f11723e4d1c9b","source":"WITH c (.id) AS (SELECT 1) SELECT * FROM c;\n"}
+{"id":"insert-column-qualifier/view-column-list-empty-qualifier","sha256":"c5be2af3270e505c20cc626d3f03c1fdc017049f34f5c4cab254d04360b884d9","source":"CREATE VIEW v (.id) AS SELECT 1 AS x;\n"}
+{"id":"insert-column-qualifier/values-table-alias-empty-qualifier","sha256":"4e1f54a7d0b3392eb352afabd0e44011e06884676724d4b133558b69d4438c71","source":"SELECT * FROM (VALUES (1)) AS v (.id);\n"}
+{"id":"insert-column-qualifier/table-variable-insert-empty-qualifier","sha256":"14b62d1f6e4b219b2488bc3a8b86dbf0d2b70fedbe5bbd18b985edc0ae9581b9","source":"DECLARE @t TABLE (id int); INSERT @t (.id) VALUES (1);\n"}
+{"id":"insert-column-qualifier/table-variable-insert-qualifier","sha256":"b3c90ec7c5bb1672f76a92c80a287242fef8862c9c6334cd2b570e2bab8adb7f","source":"DECLARE @t TABLE (id int); INSERT @t (t.id) VALUES (1);\n"}
+{"id":"insert-column-qualifier/plain-column","sha256":"610cb0cedeb0fb93b704fe2fe5df665803a9479cc6658abdf84311b761dae42f","source":"INSERT t (id) VALUES (1);\n"}

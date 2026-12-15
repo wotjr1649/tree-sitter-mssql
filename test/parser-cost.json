@@ -1,8 +1,8 @@
 {
-  "parser_c_bytes": 27774813,
-  "state_count": 13611,
+  "parser_c_bytes": 27784503,
+  "state_count": 13625,
   "large_state_count": 4436,
-  "symbol_count": 1389,
+  "symbol_count": 1393,
   "token_count": 628,
   "field_count": 77,
   "production_id_count": 372,

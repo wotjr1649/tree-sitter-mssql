@@ -600,6 +600,17 @@ pub(super) fn identifier(node: Node, context: &Context, source: &[u8], out: &mut
             "FILESTREAM cannot be added to or dropped from an existing column".into(),
             node,
         ));
+    } else if parent.kind() == "column"
+        && node.syntax_prev_sibling().is_some_and(|n| n.kind() == ".")
+        && matches!(source.get(node.start_byte()), Some(b'@' | b'$'))
+    {
+        // insert-column-qualifier/{variable,pseudo}-column: a part after a dot is a plain name (102).
+        out.push(violation(
+            "insert-column-name",
+            "a part after a dot in an INSERT column is a plain name, not a variable or $ name"
+                .into(),
+            node,
+        ));
     } else if RESERVED_NAMES.binary_search(&word.as_str()).is_ok()
         && !keyword_in_identifier(node, parent, context, &word, source)
     {

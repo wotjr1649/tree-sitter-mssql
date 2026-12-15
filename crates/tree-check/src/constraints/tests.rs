@@ -211,6 +211,38 @@ fn scalar_output_parse_filestream_and_returning_shapes() {
 }
 
 #[test]
+fn insert_columns_take_dotted_names_with_empty_parts() {
+    // insert-column-qualifier/*: LocalDB 17.0.1000.7, levels 100-170, both sessions.
+    for sql in [
+        "INSERT t (.id) VALUES (1);",
+        "INSERT t (t.id, dbo.t.id, ..id, db.dbo.t.id, a.b.c.d.e.id) VALUES (1, 2, 3, 4, 5);",
+        "INSERT t ([t].id, .[id], [dbo].[t].[id], t.period, t.[@p]) VALUES (1, 2, 3, 4, 5);",
+        "INSERT INTO t WITH (TABLOCK) (a, t.b) SELECT 1, 2;",
+        "INSERT t ($node_id, t.[$node_id]) VALUES (1, 2);",
+    ] {
+        assert!(!parse(sql).root_node().has_error(), "{sql}");
+        assert!(rules(sql).is_empty(), "{sql}: {:?}", rules(sql));
+    }
+    for sql in [
+        "INSERT t (t.@p) VALUES (1);",
+        "INSERT t (.@p) VALUES (1);",
+        "INSERT t (.$node_id) VALUES (1);",
+        "INSERT t (a.b.$node_id) VALUES (1);",
+    ] {
+        assert!(!parse(sql).root_node().has_error(), "{sql}");
+        assert_eq!(rules(sql), ["insert-column-name"], "{sql}");
+    }
+    // MERGE ... INSERT and alias column lists keep plain names (Msg 10739, 102, 321).
+    for sql in [
+        "MERGE t USING s ON 1 = 1 WHEN NOT MATCHED THEN INSERT (.id) VALUES (1);",
+        "MERGE t USING s ON 1 = 1 WHEN NOT MATCHED THEN INSERT (t.id) VALUES (1);",
+        "SELECT * FROM t AS a (.id);",
+    ] {
+        assert!(parse(sql).root_node().has_error(), "{sql}");
+    }
+}
+
+#[test]
 fn clr_members_need_a_scalar_target_and_a_plain_name() {
     for sql in [
         "SELECT geometry::Point(1, 2, 0).STX;",

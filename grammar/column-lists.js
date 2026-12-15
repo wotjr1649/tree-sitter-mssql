@@ -20,6 +20,17 @@ function index_spec($, { columns, optionalColumns } = {}) {
 export default {
   _column_list: ($) => paren_list(alias($._column, $.column), true),
 
+  // INSERT target columns: SQL Server reads each as a multi-part name with any number of dots
+  // and empty parts (`.id`, `t.id`, `dbo.t.id`, `..id`); MERGE ... INSERT and alias lists take plain names.
+  _insert_column_list: ($) =>
+    paren_list(
+      choice(alias($._column, $.column), alias($._insert_qualified_column, $.column)),
+      true,
+    ),
+
+  // A plain name takes the \`_column\` the other column lists use, so it builds no extra node.
+  _insert_qualified_column: ($) => seq(repeat1(seq(optional($._column), '.')), $._column),
+
   _column: ($) =>
     choice(
       $.identifier,
