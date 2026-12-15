@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.10.0] - 2026-12-15
+
 ### Changed
 
 - Maintenance mode: Dependabot checks monthly, the fuzz workflow no longer runs on a weekly schedule (pull requests and manual dispatch only), and the tree-sitter CLI pin moves only when a change needs it.
