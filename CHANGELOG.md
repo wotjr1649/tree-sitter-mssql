@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Move the tree-sitter CLI pin from 0.27.2 to 0.27.3 (`package.json`, `package-lock.json`, `allowScripts`), as the owner decided on 2026-12-16 for all seven grammar repositories. Regenerating with 0.27.3 changes only `src/tree_sitter/array.h` (the unused `array_insert_sorted_*` and `_compare_int` helpers); `parser.c`, `grammar.json` and `node-types.json` are byte-identical. Full CSTs are identical on 16,106 inputs (2,597 corpus cases, 156 fixtures, 11,798 oracle sources and 1,555 edit-history versions; 1,534 of them with an error tree) between CLI 0.27.2 on the committed parser and CLI 0.27.3 on the regenerated one. The tree-check runtime stays at tree-sitter 0.27.2.
+
 ## [2.11.0] - 2026-12-16
 
 ### Changed
