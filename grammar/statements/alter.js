@@ -123,6 +123,7 @@ export default {
               seq(
                 field('type', $._type),
                 optional(seq($.keyword_collate, $.identifier)),
+                optional($._alter_column_storage),
                 optional($.encrypted_with),
                 optional(choice($.keyword_null, $._not_null)),
                 optional($.with_options),
@@ -187,6 +188,19 @@ export default {
           $.identifier,
           optional($.with_options),
         ),
+      ),
+    ),
+
+  // SPARSE and FILESTREAM in either order, each once, before ENCRYPTED WITH and the nullability.
+  _alter_column_storage: ($) =>
+    choice(
+      seq(
+        alias($.keyword_sparse, $.identifier),
+        optional(alias($.keyword_filestream, $.identifier)),
+      ),
+      seq(
+        alias($.keyword_filestream, $.identifier),
+        optional(alias($.keyword_sparse, $.identifier)),
       ),
     ),
 

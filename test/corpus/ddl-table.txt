@@ -1530,3 +1530,36 @@ CREATE TABLE t (x int UNIQUE FILESTREAM_ON, y int);
 ---
 
 (program (batch (statement (create_table (keyword_create) (keyword_table) name: (object_reference name: (identifier)) (column_definitions (column_definition name: (identifier) type: (keyword_int) (keyword_unique) (identifier) (ERROR) (identifier) (identifier)))))))
+
+================================================================================
+alter-column-filestream/typed-forms — LocalDB 17.0.1000.7 levels 100-170: accepted
+================================================================================
+
+ALTER TABLE dbo.t ALTER COLUMN x varbinary(max) FILESTREAM NOT NULL;
+ALTER TABLE dbo.t ALTER COLUMN x varbinary(max) COLLATE Latin1_General_CI_AS SPARSE FILESTREAM NULL;
+ALTER TABLE dbo.t ALTER COLUMN x varbinary(max) FILESTREAM SPARSE;
+ALTER TABLE dbo.t ALTER COLUMN x int SPARSE;
+
+---
+
+(program (batch (statement (alter_table (keyword_alter) (keyword_table) (object_reference schema: (identifier) name: (identifier)) (keyword_alter) (keyword_column) name: (identifier) type: (varbinary (keyword_varbinary) size: (keyword_max)) (identifier) (keyword_not) (keyword_null))) (statement (alter_table (keyword_alter) (keyword_table) (object_reference schema: (identifier) name: (identifier)) (keyword_alter) (keyword_column) name: (identifier) type: (varbinary (keyword_varbinary) size: (keyword_max)) (keyword_collate) (identifier) (identifier) (identifier) (keyword_null))) (statement (alter_table (keyword_alter) (keyword_table) (object_reference schema: (identifier) name: (identifier)) (keyword_alter) (keyword_column) name: (identifier) type: (varbinary (keyword_varbinary) size: (keyword_max)) (identifier) (identifier))) (statement (alter_table (keyword_alter) (keyword_table) (object_reference schema: (identifier) name: (identifier)) (keyword_alter) (keyword_column) name: (identifier) type: (keyword_int) (identifier)))))
+
+================================================================================
+alter-column-filestream/not-null-filestream — LocalDB 17.0.1000.7 levels 100-170: rejected 102
+================================================================================
+
+ALTER TABLE dbo.t ALTER COLUMN x varbinary(max) NOT NULL FILESTREAM;
+
+---
+
+(program (batch (statement (alter_table (keyword_alter) (keyword_table) (object_reference schema: (identifier) name: (identifier)) (keyword_alter) (keyword_column) name: (identifier) type: (varbinary (keyword_varbinary) size: (keyword_max)) (keyword_not) (keyword_null))) (ERROR (identifier))))
+
+================================================================================
+alter-column-filestream/null-sparse — LocalDB 17.0.1000.7 levels 100-170: rejected 102
+================================================================================
+
+ALTER TABLE dbo.t ALTER COLUMN x varbinary(max) NULL SPARSE;
+
+---
+
+(program (batch (statement (alter_table (keyword_alter) (keyword_table) (object_reference schema: (identifier) name: (identifier)) (keyword_alter) (keyword_column) name: (identifier) type: (varbinary (keyword_varbinary) size: (keyword_max)) (keyword_null))) (ERROR (identifier))))

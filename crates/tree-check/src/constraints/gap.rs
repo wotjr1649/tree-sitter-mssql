@@ -526,7 +526,16 @@ pub(super) fn identifier(node: Node, context: &Context, source: &[u8], out: &mut
     if node.grammar_name() == "keyword_filestream" {
         let parent = context.parent();
         // ALTER COLUMN ... ADD | DROP takes ROWGUIDCOL, PERSISTED, NOT FOR REPLICATION, SPARSE, MASKED, HIDDEN.
-        let altered = parent.is_some_and(|p| p.kind() == "alter_table");
+        // The typed ALTER COLUMN form follows the column rules, and ENCRYPTED WITH excludes FILESTREAM
+        // (alter-column-filestream/*: Msg 102).
+        let altered = parent.is_some_and(|p| {
+            p.kind() == "alter_table"
+                && !(p.child_by_field_name("type").is_some()
+                    && !named_children(p)
+                        .iter()
+                        .any(|n| n.kind() == "encrypted_with")
+                    && filestream_column(node, p, context, source))
+        });
         let filegroup = node
             .syntax_prev_sibling()
             .is_some_and(|n| inline_index_filestream(n, source));

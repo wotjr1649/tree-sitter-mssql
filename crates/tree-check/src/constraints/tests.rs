@@ -211,6 +211,54 @@ fn scalar_output_parse_filestream_and_returning_shapes() {
 }
 
 #[test]
+fn alter_column_filestream_follows_the_column_rules() {
+    // alter-column-filestream/*: LocalDB 17.0.1000.7, levels 100-170, both sessions.
+    let enc = "ENCRYPTED WITH (COLUMN_ENCRYPTION_KEY = k, ENCRYPTION_TYPE = RANDOMIZED, ALGORITHM = 'AEAD_AES_256_CBC_HMAC_SHA_256')";
+    for sql in [
+        "ALTER TABLE dbo.t ALTER COLUMN x varbinary(max) FILESTREAM NOT NULL;",
+        "ALTER TABLE t ALTER COLUMN x varbinary(max) COLLATE Latin1_General_CI_AS FILESTREAM NOT NULL;",
+        "ALTER TABLE t ALTER COLUMN x varbinary(max) SPARSE FILESTREAM NULL;",
+        "ALTER TABLE t ALTER COLUMN x varbinary(max) FILESTREAM SPARSE NULL;",
+        "ALTER TABLE t ALTER COLUMN x [varbinary](max) FILESTREAM;",
+        "ALTER TABLE t ALTER COLUMN x varchar(max) SPARSE FILESTREAM;",
+        "ALTER TABLE t ALTER COLUMN x int SPARSE;",
+        &format!("ALTER TABLE t ALTER COLUMN x varbinary(max) SPARSE {enc} NOT NULL;"),
+    ] {
+        assert!(!parse(sql).root_node().has_error(), "{sql}");
+        assert!(rules(sql).is_empty(), "{sql}: {:?}", rules(sql));
+    }
+    // Msg 102 (5508 for varchar(max) without SPARSE): the type, SPARSE and ENCRYPTED WITH decide.
+    for sql in [
+        "ALTER TABLE t ALTER COLUMN x int FILESTREAM NOT NULL;".to_string(),
+        "ALTER TABLE t ALTER COLUMN x varbinary(5) FILESTREAM;".to_string(),
+        "ALTER TABLE t ALTER COLUMN x varbinary FILESTREAM NOT NULL;".to_string(),
+        "ALTER TABLE t ALTER COLUMN x varchar(max) FILESTREAM NOT NULL;".to_string(),
+        "ALTER TABLE t ALTER COLUMN x int SPARSE FILESTREAM NULL;".to_string(),
+        format!("ALTER TABLE t ALTER COLUMN x varbinary(max) FILESTREAM {enc} NOT NULL;"),
+    ] {
+        assert!(!parse(&sql).root_node().has_error(), "{sql}");
+        assert_eq!(rules(&sql), ["column-filestream"], "{sql}");
+    }
+    // ADD and DROP still take no FILESTREAM; the order and repetition are syntax errors.
+    for sql in [
+        "ALTER TABLE t ALTER COLUMN x ADD FILESTREAM;".to_string(),
+        "ALTER TABLE t ALTER COLUMN x DROP FILESTREAM;".to_string(),
+        "ALTER TABLE t ALTER COLUMN x varbinary(max) NOT NULL FILESTREAM;".to_string(),
+        "ALTER TABLE t ALTER COLUMN x varbinary(max) NULL SPARSE;".to_string(),
+        "ALTER TABLE t ALTER COLUMN x varbinary(max) FILESTREAM FILESTREAM;".to_string(),
+        "ALTER TABLE t ALTER COLUMN x varbinary(max) FILESTREAM COLLATE Latin1_General_CI_AS;"
+            .to_string(),
+        format!("ALTER TABLE t ALTER COLUMN x varbinary(max) {enc} FILESTREAM NOT NULL;"),
+        format!("ALTER TABLE t ALTER COLUMN x varbinary(max) {enc} SPARSE NOT NULL;"),
+    ] {
+        assert!(
+            parse(&sql).root_node().has_error() || !rules(&sql).is_empty(),
+            "{sql}"
+        );
+    }
+}
+
+#[test]
 fn insert_columns_take_dotted_names_with_empty_parts() {
     // insert-column-qualifier/*: LocalDB 17.0.1000.7, levels 100-170, both sessions.
     for sql in [
