@@ -8817,7 +8817,7 @@
                 },
                 {
                   "type": "SYMBOL",
-                  "name": "literal"
+                  "name": "_expression"
                 }
               ]
             },
