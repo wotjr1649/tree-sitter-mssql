@@ -173,7 +173,8 @@ jobs:
           npm rebuild tree-sitter-cli
           pin=$(node -p 'require("./package.json").devDependencies["tree-sitter-cli"]')
           installed=$(node_modules/tree-sitter-cli/tree-sitter --version)
-          [[ "$installed" == "tree-sitter ${pin}" ]] || { echo "::error::the installed CLI reports '${installed}', the pin is ${pin}"; exit 1; }
+          # 0.27.3 appends the commit: "tree-sitter 0.27.3 (a1e0746...)".
+          [[ "$installed" == "tree-sitter ${pin}" || "$installed" == "tree-sitter ${pin} ("* ]] || { echo "::error::the installed CLI reports '${installed}', the pin is ${pin}"; exit 1; }
 
       - name: Regenerate the parser from grammar.js
         run: |
