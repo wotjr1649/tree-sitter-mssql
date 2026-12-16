@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.11.0] - 2026-12-16
+
 ### Changed
 
 - A CLR property or method after `CASE … END`, a window function call, an ODBC `{fn …}` escape, `TRIM`, `JSON_OBJECT`, `JSON_ARRAY` or `AI_GENERATE_EMBEDDINGS` parses as `property_access` or `method_call` on that node, as SQL Server accepts at levels 100–170 (`SELECT CASE WHEN … END.STX`, `FIRST_VALUE(g) OVER (ORDER BY i).STAsText()`, `{fn UCASE('a')}.STX`); it had an error tree. `(@g).STX` keeps its `field` tree. tree-check rejects a member named by a variable or an undelimited `$` name on these receivers (`gap-scalar-shape`, Msg 102). The `TRIM` and JSON receivers fail at execution with Msg 258, which PARSEONLY does not check. The 52 `clr-member-receivers` probes record LocalDB verdicts at levels 100–170 in both sessions. Parse states stay at 13,610; `parser.c` grows from 27,764,843 to 27,778,292 bytes (+0.05 %); the main lexer keeps 274 states. On the stable fixture and oracle set it keeps 472 extra hidden `_expression` nodes (+474 allocations, retained-tree heap +41,096 B, +0.083 %; keystroke `cant_reuse_node` +0.15 %) with wall time within noise; removing them exactly would cost about +980 states and `parser.c` +10 %, so it was not taken (#96).
