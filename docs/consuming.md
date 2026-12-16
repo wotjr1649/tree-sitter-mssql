@@ -94,7 +94,7 @@ symbols.
 ## Text encoding
 
 - The tree-sitter C API accepts UTF-8, UTF-16LE and UTF-16BE through `TSInputEncoding`. A UTF-8 byte order mark at
-  the start of the input parses cleanly. With the 0.27.2 CLI on little-endian Windows, transcode UTF-16BE input to
+  the start of the input parses cleanly. With the 0.27.2 and 0.27.3 CLIs on little-endian Windows, transcode UTF-16BE input to
   UTF-8 before using `tree-sitter parse`.
 - Other encodings, such as CP949 or EUC-KR, can be transcoded to UTF-8 or decoded through `TSInputEncodingCustom`
   and a `DecodeFunction` callback (tree-sitter 0.25 or newer). With a custom decoder, node byte offsets are in the

@@ -18,7 +18,7 @@
   "devDependencies": {
     "oxfmt": "0.80.0",
     "oxlint": "1.95.0",
-    "tree-sitter-cli": "0.27.2"
+    "tree-sitter-cli": "0.27.3"
   },
   "type": "module",
   "repository": {
@@ -37,6 +37,6 @@
     "sql-server"
   ],
   "allowScripts": {
-    "tree-sitter-cli@0.27.2": true
+    "tree-sitter-cli@0.27.3": true
   }
 }

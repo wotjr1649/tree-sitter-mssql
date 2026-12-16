@@ -29,8 +29,8 @@ updates:
         update-types:
           - major
 
-  # The checker's locked runtime stays at the CLI's version (0.27.2); it moves only in a
-  # deliberate change together with the CLI. Security updates still apply.
+  # The checker's locked runtime stays at 0.27.2, the version before the CLI moved to 0.27.3; it moves only in a
+  # deliberate change. Security updates still apply.
   - package-ecosystem: cargo
     directory: /crates/tree-check
     schedule:

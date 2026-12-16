@@ -8,7 +8,7 @@ license = "MIT"
 publish = false
 
 [dependencies]
-# Any 0.27 runtime, like the grammar crate's consumers; Cargo.lock keeps CI on the CLI pin's runtime (0.27.2).
+# Any 0.27 runtime, like the grammar crate's consumers; Cargo.lock keeps CI on runtime 0.27.2 (the CLI pin is 0.27.3).
 tree-sitter = "0.27"
 tree-sitter-mssql = { path = "../.." }
 serde_json = "1"
