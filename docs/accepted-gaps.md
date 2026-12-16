@@ -2,7 +2,7 @@
 
 ## Current oracle status
 
-The replay covers 11,425 sources and 22,850 session/case pairs. All 16,226
+The replay covers 11,477 sources and 22,954 session/case pairs. All 16,294
 engine-accepted pairs pass tree-check. The [rejected-clean ledger](../oracle/data/rejected-clean.json)
 contains 449 pairs (192 ON, 257 OFF): context 115, environment 294, version 36 and runner 4.
 There are zero entries classified as `gap`. The #87 history records one incremental difference.
@@ -59,9 +59,6 @@ LocalDB against a temporary table; ScriptDOM is the 170 parser.
 - A property or method on a literal: `SELECT NULL.id`, `SELECT 1 .id`, `SELECT 'a'.id`,
   `SELECT NULL.ToString()`. They fail with Msg 258 (cannot call methods on the type), and
   ScriptDOM accepts them.
-- A property after a window function, `CASE`, an ODBC `{fn …}` escape, `JSON_OBJECT`,
-  `JSON_ARRAY`, `TRIM` or `AI_GENERATE_EMBEDDINGS`, such as
-  `SELECT FIRST_VALUE(g) OVER (ORDER BY i).STX FROM dbo.t`.
 
 The ISO synonyms `char varying`, `binary varying`, `nchar varying` and `national text`, and
 CLR property reads after a call, method, `CAST`, parenthesized call or subquery
@@ -139,6 +136,15 @@ rejected neighbours on LocalDB 17.0.1000.7 at levels 100–170 in both sessions.
 SQL Server also skips empty entries in the `WITH` list of `CREATE EXTERNAL TABLE` and in a file
 format's `FORMAT_OPTIONS (…)`; those still parse to an error tree.
 
+### Resolved after 2.10.0
+
+The forms below pass LocalDB 17.0.1000.7 PARSEONLY at levels 100–170 with QUOTED_IDENTIFIER ON and OFF.
+The probes record them with their rejected neighbours.
+
+| Form | Before | Now | Probes |
+| --- | --- | --- | --- |
+| A CLR property or method after `CASE`, a window call, an ODBC `{fn …}` escape, `TRIM`, `JSON_OBJECT`, `JSON_ARRAY` or `AI_GENERATE_EMBEDDINGS`: `CASE … END.STX`, `FIRST_VALUE(g) OVER (ORDER BY i).STAsText()`, `{fn UCASE('a')}.STX` | error tree | parses as `property_access` or `method_call` on the receiver node; `(@g).STX` keeps its `field` tree. `gap-scalar-shape` rejects a member named by a variable or an undelimited `$` name on these receivers (`CASE … END.@p`, `JSON_OBJECT().$node_id`; Msg 102). The `TRIM` and JSON receivers fail at execution with Msg 258, which PARSEONLY does not check | `clr-member-receivers/*` |
+
 ### Remaining after the 2.8.0 review
 
 SQL Server accepts these and the grammar gives an error tree. Each has an issue with the engine,
@@ -146,7 +152,6 @@ execution and ScriptDOM evidence:
 
 - [#94](https://github.com/wotjr1649/tree-sitter-mssql/issues/94): `INSERT #t (.id) VALUES (1)`.
 - [#95](https://github.com/wotjr1649/tree-sitter-mssql/issues/95): multi-word types in `CONVERT` and `TRY_CONVERT`.
-- [#96](https://github.com/wotjr1649/tree-sitter-mssql/issues/96): a CLR property after `CASE`, a window call or an ODBC escape.
 - [#97](https://github.com/wotjr1649/tree-sitter-mssql/issues/97): `ALTER COLUMN x varbinary(max) FILESTREAM NOT NULL`.
 - [#98](https://github.com/wotjr1649/tree-sitter-mssql/issues/98): `FILESTREAM_ON` on table-level keys and in `ALTER TABLE … ADD`.
 - [#99](https://github.com/wotjr1649/tree-sitter-mssql/issues/99): `RETURNING json(5)`, `PARSE(… AS int(5))` and `PARSE(… USING "en-US")` under QUOTED_IDENTIFIER ON.

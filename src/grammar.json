@@ -8027,6 +8027,34 @@
         },
         {
           "type": "SYMBOL",
+          "name": "case"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "window_function"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "odbc_function_escape"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "trim"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "json_object"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "json_array"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "ai_generate_embeddings"
+        },
+        {
+          "type": "SYMBOL",
           "name": "method_call"
         },
         {
