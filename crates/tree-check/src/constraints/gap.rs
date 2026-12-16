@@ -852,6 +852,54 @@ fn rowset_modifier(invocation: Node, source: &[u8]) -> bool {
         })
 }
 
+/// convert-targets/*: a conversion type the scanner marks (`national char varying(5)`,
+/// `double precision(5)`, `xml(CONTENT dbo.s)`) is valid only as the target of an unqualified
+/// CONVERT or TRY_CONVERT (Msg 102, 156 in any other call or position).
+pub(super) fn type_target(node: Node, source: &[u8], out: &mut Vec<Violation>) {
+    let content = has_child(node, "keyword_content") || has_child(node, "keyword_document");
+    let typed = node.child_by_field_name("value").is_some_and(|v| {
+        matches!(
+            v.kind(),
+            "varchar" | "nvarchar" | "nchar" | "varbinary" | "double" | "keyword_ntext"
+        )
+    });
+    if !content && !typed {
+        return;
+    }
+    // In xml(CONTENT dbo.s), the xml call is the conversion type.
+    let argument = if content {
+        node.parent()
+            .filter(|call| {
+                let mut c = call.walk();
+                call.kind() == "invocation"
+                    && call.children_by_field_name("parameter", &mut c).count() == 1
+                    && invocation_name(*call, source).is_some_and(|n| undelimited(&n) == "XML")
+            })
+            .and_then(|call| {
+                call.parent().filter(|t| {
+                    t.kind() == "term"
+                        && t.child_by_field_name("value") == Some(call)
+                        && t.child_by_field_name("alias").is_none()
+                })
+            })
+    } else {
+        Some(node)
+    };
+    let valid = argument.is_some_and(|a| {
+        conversion_type(a, source)
+            && a.parent()
+                .and_then(|call| call.parent())
+                .is_none_or(|p| p.kind() != "odbc_function_escape")
+    });
+    if !valid {
+        out.push(violation(
+            "gap-call-shape",
+            "a conversion type is only the first argument of CONVERT or TRY_CONVERT".into(),
+            node,
+        ));
+    }
+}
+
 // The expression grammar can represent a conversion type as a value and alias.
 fn conversion_type(argument: Node, source: &[u8]) -> bool {
     let Some(call) = argument.parent().filter(|n| {
@@ -955,7 +1003,8 @@ fn keyword_in_identifier(
                         && argument.child_by_field_name("alias").is_some_and(|alias| {
                             matches!(
                                 (word, upper_text(alias, source).as_str()),
-                                ("DOUBLE", "PRECISION") | ("NATIONAL", "CHAR" | "CHARACTER")
+                                ("DOUBLE", "PRECISION")
+                                    | ("NATIONAL", "CHAR" | "CHARACTER" | "TEXT")
                             )
                         })
                         && conversion_type(argument, source)
@@ -1109,7 +1158,14 @@ pub(super) fn gap_name(node: Node, context: &Context, source: &[u8], out: &mut V
             .syntax_prev_named_sibling()
             .is_some_and(|n| n.kind() == "keyword_xml")
         && upper_text(node, source) == "NULL";
+    // xml(CONTENT schema.collection): at most two parts (type-arguments/convert-xml-*: 117).
+    // A called function's name is never one; skip the sibling search, which climbs from the root.
+    let typed_xml = parent.kind() != "invocation"
+        && node
+            .syntax_prev_named_sibling()
+            .is_some_and(|n| matches!(n.kind(), "keyword_content" | "keyword_document"));
     if (collection && (dots > 1 || parts != dots + 1))
+        || (typed_xml && dots > 1)
         || (history && (dots != 1 || parts != 2))
         || (xe && parts != dots + 1)
         || xml_null

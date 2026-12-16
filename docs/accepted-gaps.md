@@ -2,7 +2,7 @@
 
 ## Current oracle status
 
-The replay covers 11,706 sources and 23,412 session/case pairs. All 16,581
+The replay covers 11,773 sources and 23,546 session/case pairs. All 16,656
 engine-accepted pairs pass tree-check. The [rejected-clean ledger](../oracle/data/rejected-clean.json)
 contains 449 pairs (192 ON, 257 OFF): context 115, environment 294, version 36 and runner 4.
 There are zero entries classified as `gap`. The #87 history records one incremental difference.
@@ -47,10 +47,6 @@ and OFF (`TRY_CONVERT` from level 110) and still parse to an error tree. The rep
 engine-accepted case with an error tree, so they are not oracle cases. Execution results are from
 LocalDB against a temporary table; ScriptDOM is the 170 parser.
 
-- A multi-word type as the first argument of `CONVERT` or `TRY_CONVERT`, with a length
-  (`CONVERT(char varying(5), 1)`, `CONVERT(national char varying(5), 1)`) or as
-  `CONVERT(national char varying, 1)`. The same types parse in declarations and `CAST`. They run,
-  and ScriptDOM accepts them.
 - A column name with an empty qualifier outside an INSERT column list (`INSERT #t (.id)` parses; see
   below). `UPDATE #t SET .id = 1` and `SELECT .p.id FROM #t AS p` fail with Msg 4104 (the multi-part
   identifier could not be bound) and ScriptDOM accepts them. `SELECT .id`, `SELECT ALL.id`,
@@ -109,6 +105,8 @@ neighbours, with LocalDB 17.0.1000.7 and ScriptDOM 170 verdicts in both sessions
 | Form | Msg | Rule | Probes |
 | --- | ---: | --- | --- |
 | A type argument out of range in any type position, including `CONVERT` and `TRY_CONVERT` targets and `xml(n)`: a length or one-number precision outside 1–8000, `MAX` on `char`, `nchar` or `binary`, fractional seconds above 7, two numbers with precision above 38 (8000 in column positions) or scale above precision, `decimal(max)` outside columns, a VECTOR dimension above 1998 (`float32`), a 12-digit or non-integer number, or a target with no, three or non-numeric arguments | 1001, 131, 156, 1002, 2717, 192, 183, 102 | `type-arguments` | `type-argument-*` |
+| A multi-word type with a length or a third word (`national char varying(5)`, `double precision(5)`, `national text(5)`) or `xml(CONTENT schema.collection)` anywhere but the first argument of an unqualified `CONVERT` or `TRY_CONVERT` with two or three arguments | 156, 102 | `gap-call-shape` | `convert-targets/*-other-function`, `second-argument`, `schema-qualified-convert`, `distinct-target`, `xml-content-*` |
+| An XML schema collection of three or four parts after `CONTENT` or `DOCUMENT` (`xml(CONTENT db.dbo.s)`, `db..s`) | 117 | `gap-name-parts` | `convert-targets/xml-*-three-part`, `four-part`, `empty-schema` |
 | JSON argument shapes: `ALL` in `JSON_ARRAYAGG` with `RETURNING`, a NULL clause, `ORDER BY`, `DISTINCT` or `WITHIN GROUP`; `ALL` in `JSON_OBJECTAGG` or inside any of these arguments; `JSON_VALUE` with other than two plain arguments, `ARRAY WRAPPER`, `WITHIN GROUP (ORDER BY …)` or `OVER` without `RETURNING`; an empty `JSON_ARRAY` or `JSON_OBJECT` with `RETURNING` or a NULL clause; `WITHIN GROUP (GRAPH PATH)` on `JSON_ARRAYAGG` | 102, 156, 174, 4113, 10757 | `expression-json-arguments` | `json-*` |
 | `SPARSE` twice, or once in a table type or returned table on a type without a number argument; `NOT FOR REPLICATION` anywhere but after `IDENTITY`, `CHECK` or a `REFERENCES` clause, and in table types, table variables and returned tables | 102 | `column-option` | `column-sparse-*`, `column-replication-*`, `column-option-review*` |
 
@@ -153,6 +151,9 @@ The probes record them with their rejected neighbours.
 | An argument list on a built-in type name without one: `int(5)`, `json(8000)`, `real(53)`, `double precision(5)`, `bit(2, 1)`, in declarations, `CAST`, `PARSE`, columns, parameters, `RETURNS` and JSON `RETURNING` ([#99](https://github.com/wotjr1649/tree-sitter-mssql/issues/99), [#101](https://github.com/wotjr1649/tree-sitter-mssql/issues/101)) | error tree | parses; `type-arguments` applies the ranges of a bracketed type name: one number 1–8000 or `MAX`, two numbers with precision up to 38 (8000 in columns) and scale up to precision (Msg 1001, 131, 2717, 192, 183, 102) | `type-arguments/declare-*`, `column-*`, `returning-*` |
 | `[max]` and, under QUOTED_IDENTIFIER ON, `"max"` as a type size, with trailing spaces (`[varchar]([max])`, `varchar("max ")`) ([#101](https://github.com/wotjr1649/tree-sitter-mssql/issues/101)) | error tree | parses; another delimited name is rejected (Msg 102), and under OFF `"max"` is a string (Msg 102) | `type-arguments/bracket-*`, `quoted-*` |
 | Two numbers, an empty list or `MAX` with a number in an `xml` `CONVERT` target (`CONVERT(xml(2, 5), …)`) | clean | `type-arguments` rejects them (Msg 192, 2717, 102) | `type-arguments/convert-xml-*` |
+| A multi-word type with a length or a third word as the first argument of `CONVERT` or `TRY_CONVERT`: `CONVERT(char varying(5), 1)`, `CONVERT(national char varying, 1)`, `CONVERT(national character(5), 1)`, `CONVERT(double precision(5), 1)`, `CONVERT(national text(5), 1)`, with comments between the words ([#95](https://github.com/wotjr1649/tree-sitter-mssql/issues/95)) | error tree | parses as the type node of a declaration; the other functions and positions are rejected (Msg 156, 102) | `convert-targets/*-varying*`, `national-*`, `double-precision-length`, `*-comment*` |
+| `CONVERT(xml(CONTENT dbo.s), …)` and `DOCUMENT`, bracketed, quoted (ON) or with spaces and comments around the dot ([#101](https://github.com/wotjr1649/tree-sitter-mssql/issues/101)) | error tree | parses as `CONTENT` beside an `object_reference`, as in a declaration; three or four parts are rejected in every `xml` type position (Msg 117) | `convert-targets/xml-*` |
+| `CONVERT(national text, 1)` | `gap-reserved-name` | valid, as `CONVERT(national char, 1)` already was | `convert-targets/national-text-bare` |
 | `DECLARE @x int` followed by a parenthesized query on the next line | clean | error tree: the parenthesis opens the type's argument list, as it already did after `varchar`; SQL Server rejects it (Msg 156) | `type-arguments/declare-int-then-parenthesized-select` |
 
 PARSEONLY also accepts a second number on the types that already take one argument
@@ -165,7 +166,6 @@ Adding the second argument to those ten rules costs about 180 parse states, so i
 SQL Server accepts these and the grammar gives an error tree. Each has an issue with the engine,
 execution and ScriptDOM evidence:
 
-- [#95](https://github.com/wotjr1649/tree-sitter-mssql/issues/95): multi-word types in `CONVERT` and `TRY_CONVERT`.
 - [#99](https://github.com/wotjr1649/tree-sitter-mssql/issues/99): `PARSE(… USING "en-US")` under QUOTED_IDENTIFIER ON and other culture expressions.
 
 One `SPARSE` on a type with a number argument in a table type (`CREATE TYPE … AS TABLE (c varchar(40)

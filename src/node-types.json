@@ -25696,6 +25696,10 @@
             "named": true
           },
           {
+            "type": "double",
+            "named": true
+          },
+          {
             "type": "exists",
             "named": true
           },
@@ -25720,6 +25724,10 @@
             "named": true
           },
           {
+            "type": "keyword_ntext",
+            "named": true
+          },
+          {
             "type": "list",
             "named": true
           },
@@ -25732,7 +25740,19 @@
             "named": true
           },
           {
+            "type": "nchar",
+            "named": true
+          },
+          {
             "type": "next_value_for",
+            "named": true
+          },
+          {
+            "type": "nvarchar",
+            "named": true
+          },
+          {
+            "type": "object_reference",
             "named": true
           },
           {
@@ -25760,6 +25780,14 @@
             "named": true
           },
           {
+            "type": "varbinary",
+            "named": true
+          },
+          {
+            "type": "varchar",
+            "named": true
+          },
+          {
             "type": "window_function",
             "named": true
           }
@@ -25771,7 +25799,23 @@
       "required": false,
       "types": [
         {
+          "type": "identifier",
+          "named": true
+        },
+        {
           "type": "keyword_as",
+          "named": true
+        },
+        {
+          "type": "keyword_content",
+          "named": true
+        },
+        {
+          "type": "keyword_document",
+          "named": true
+        },
+        {
+          "type": "keyword_max",
           "named": true
         },
         {

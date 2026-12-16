@@ -89,7 +89,11 @@ fn check_syntax(tree: &Tree, source: &[u8]) -> Vec<Violation> {
                 gap_scalar(node, &context, source, &mut out);
                 like_escape(node, source, &mut out);
             }
-            "term" | "exec_argument" | "property_access" | "method_call" | "list" => {
+            "term" => {
+                gap_scalar(node, &context, source, &mut out);
+                type_target(node, source, &mut out);
+            }
+            "exec_argument" | "property_access" | "method_call" | "list" => {
                 gap_scalar(node, &context, source, &mut out);
             }
             "char" | "nchar" | "binary" | "varchar" | "nvarchar" | "varbinary" | "float"

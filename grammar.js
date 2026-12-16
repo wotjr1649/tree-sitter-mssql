@@ -57,6 +57,10 @@ export default grammar({
     $._queue_status,
     $._queue_procedure,
     $._queue_readers,
+    // Zero-width, before a CONVERT target the column-and-alias reading cannot take: a type name of
+    // several words with a length or a third word, or CONTENT/DOCUMENT and a qualified XML schema
+    // collection (see _type_target).
+    $._type_target_start,
   ],
 
   // Every entry arbitrates a real fork the parser must carry a few tokens

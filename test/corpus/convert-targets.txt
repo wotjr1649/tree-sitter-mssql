@@ -1,0 +1,198 @@
+================================================================================
+A multi-word CONVERT target with a length (#95; convert-targets/national-char-varying, block-comment-between-words, try-char-varying)
+================================================================================
+
+SELECT CONVERT(national char varying(5), 1), TRY_CONVERT(char /* c */ varying(5), 1), CONVERT(national character(5), 1);
+
+---
+
+(program
+  (batch
+    (statement
+      (query_specification
+        (select
+          (keyword_select)
+          (select_expression
+            (term
+              value: (invocation
+                (object_reference
+                  name: (identifier))
+                parameter: (term
+                  value: (nvarchar
+                    (keyword_national)
+                    (keyword_char)
+                    (keyword_varying)
+                    size: (literal)))
+                parameter: (term
+                  value: (literal))))
+            (term
+              value: (invocation
+                (object_reference
+                  name: (identifier))
+                parameter: (term
+                  value: (varchar
+                    (keyword_varchar
+                      (marginalia)
+                      (keyword_varying))
+                    size: (literal)))
+                parameter: (term
+                  value: (literal))))
+            (term
+              value: (invocation
+                (object_reference
+                  name: (identifier))
+                parameter: (term
+                  value: (nchar
+                    (keyword_national)
+                    (keyword_char)
+                    size: (literal)))
+                parameter: (term
+                  value: (literal))))))))))
+
+================================================================================
+DOUBLE PRECISION and NATIONAL TEXT CONVERT targets with arguments (#95; convert-targets/double-precision-length, national-text-length)
+================================================================================
+
+SELECT CONVERT(double precision(5), 1), CONVERT(national text(5), 1);
+
+---
+
+(program
+  (batch
+    (statement
+      (query_specification
+        (select
+          (keyword_select)
+          (select_expression
+            (term
+              value: (invocation
+                (object_reference
+                  name: (identifier))
+                parameter: (term
+                  value: (double
+                    (keyword_double)
+                    (keyword_precision)
+                    (literal)))
+                parameter: (term
+                  value: (literal))))
+            (term
+              value: (invocation
+                (object_reference
+                  name: (identifier))
+                parameter: (term
+                  value: (keyword_ntext
+                    (keyword_text))
+                  (literal))
+                parameter: (term
+                  value: (literal))))))))))
+
+================================================================================
+An XML CONVERT target with a schema collection (#101; convert-targets/xml-content, xml-document)
+================================================================================
+
+SELECT CONVERT(xml(CONTENT dbo.s), N'<a/>'), CONVERT(xml(DOCUMENT [dbo].[s]), N'<a/>');
+
+---
+
+(program
+  (batch
+    (statement
+      (query_specification
+        (select
+          (keyword_select)
+          (select_expression
+            (term
+              value: (invocation
+                (object_reference
+                  name: (identifier))
+                parameter: (term
+                  value: (invocation
+                    (object_reference
+                      name: (identifier))
+                    parameter: (term
+                      (keyword_content)
+                      value: (object_reference
+                        schema: (identifier)
+                        name: (identifier)))))
+                parameter: (term
+                  value: (literal))))
+            (term
+              value: (invocation
+                (object_reference
+                  name: (identifier))
+                parameter: (term
+                  value: (invocation
+                    (object_reference
+                      name: (identifier))
+                    parameter: (term
+                      (keyword_document)
+                      value: (object_reference
+                        schema: (identifier)
+                        name: (identifier)))))
+                parameter: (term
+                  value: (literal))))))))))
+
+================================================================================
+Calls and CONVERT targets that keep the column-and-alias reading (convert-targets/national-char-varying-bare, xml-content-unqualified)
+================================================================================
+
+SELECT f(char), f(national), CONVERT(char varying, 1), CONVERT(national char varying, 1), CONVERT(xml(CONTENT s), 1);
+
+---
+
+(program
+  (batch
+    (statement
+      (query_specification
+        (select
+          (keyword_select)
+          (select_expression
+            (term
+              value: (invocation
+                (object_reference
+                  name: (identifier))
+                parameter: (term
+                  value: (field
+                    name: (identifier)))))
+            (term
+              value: (invocation
+                (object_reference
+                  name: (identifier))
+                parameter: (term
+                  value: (field
+                    name: (identifier)))))
+            (term
+              value: (invocation
+                (object_reference
+                  name: (identifier))
+                parameter: (term
+                  value: (field
+                    name: (identifier))
+                  alias: (identifier))
+                parameter: (term
+                  value: (literal))))
+            (term
+              value: (invocation
+                (object_reference
+                  name: (identifier))
+                parameter: (term
+                  value: (nvarchar
+                    (keyword_national)
+                    (keyword_char)
+                    (keyword_varying)))
+                parameter: (term
+                  value: (literal))))
+            (term
+              value: (invocation
+                (object_reference
+                  name: (identifier))
+                parameter: (term
+                  value: (invocation
+                    (object_reference
+                      name: (identifier))
+                    parameter: (term
+                      value: (field
+                        name: (identifier))
+                      alias: (identifier))))
+                parameter: (term
+                  value: (literal))))))))))

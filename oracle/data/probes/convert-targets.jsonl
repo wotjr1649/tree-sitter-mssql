@@ -1,0 +1,67 @@
+{"id":"convert-targets/char-varying","sha256":"257d954e3c8dfdf3211eeec9209ecbfbc42174dcb8424010ce3273df8775d7b0","source":"SELECT CONVERT(char varying(5), 1);\n"}
+{"id":"convert-targets/character-varying","sha256":"bba6b953df41ffded9c81f0ef795dac728fc495869e606ab9d9a4e1eb4aec44b","source":"SELECT CONVERT(character varying(5), 1);\n"}
+{"id":"convert-targets/nchar-varying","sha256":"89a623ebdcea5c8f7b61ec3f71fb7b067b7208481edde4506ffbdf552d5f1c57","source":"SELECT CONVERT(nchar varying(5), 1);\n"}
+{"id":"convert-targets/binary-varying","sha256":"67519c29b34aa9fb2a0df3ad4acf0884a9dce500c671ab7623b30347418dfdac","source":"SELECT CONVERT(binary varying(5), 1);\n"}
+{"id":"convert-targets/national-char","sha256":"c3fc4918fd655d6bcd448409a582b50df16d203cbaeeb182f5daed13601ab8b7","source":"SELECT CONVERT(national char(5), 1);\n"}
+{"id":"convert-targets/national-character","sha256":"c3357da80cf120cbeb3bf2b3994c3ce3f77dcadf5c956faec37a3b437cf737f9","source":"SELECT CONVERT(national character(5), 1);\n"}
+{"id":"convert-targets/national-char-varying","sha256":"ad78079982066ff32585f039f67007ce4767375e2d55d8e4bcc53c00f71c5566","source":"SELECT CONVERT(national char varying(5), 1);\n"}
+{"id":"convert-targets/national-character-varying","sha256":"840591bbb54b35c94363d306207d4db809298d85e0fae81cb2b500e897fb61e3","source":"SELECT CONVERT(national character varying(5), 1);\n"}
+{"id":"convert-targets/national-char-varying-bare","sha256":"b57d6ecff9291990be84f9ee3d17b2868999e893c85e6768d45b3545d963ae6b","source":"SELECT CONVERT(national char varying, 1);\n"}
+{"id":"convert-targets/national-character-varying-bare","sha256":"010d74a05af870545b25513f860c9a05712c8be709a561156b59c8d6717e1fb8","source":"SELECT CONVERT(national character varying, 1);\n"}
+{"id":"convert-targets/national-text-bare","sha256":"9fc6cd9974fae281cc7a914b55e1f2a09fa281eb987b97dc66c9c862ef85a8e0","source":"SELECT CONVERT(national text, 1);\n"}
+{"id":"convert-targets/national-text-length","sha256":"36f8e00e67c78c08bbb98d788c1d6d3d146a0c2d9b426e95f409bb44b7c0c2ec","source":"SELECT CONVERT(national text(5), 1);\n"}
+{"id":"convert-targets/double-precision-length","sha256":"6b9a38ffdfd750832b3b38f7b1923db9e9cc30961962313bd1a6cf549c418536","source":"SELECT CONVERT(double precision(5), 1);\n"}
+{"id":"convert-targets/char-varying-max","sha256":"c4857567a79e773a9870823ea6207e23b0094bf5ae987129f03931dc1ebea5f8","source":"SELECT CONVERT(char varying(max), 1);\n"}
+{"id":"convert-targets/national-char-varying-max","sha256":"c6db53eb42c5d5b8cbbbcc7bed1deac69f5a04bf1353673c3d71fe115c7cd3a5","source":"SELECT CONVERT(national char varying(max), 1);\n"}
+{"id":"convert-targets/binary-varying-max","sha256":"9845eac114f1d706abdcdfd9bdcc3853ee171e0fa2839a1c666782031cff4bbc","source":"SELECT CONVERT(binary varying(max), 1);\n"}
+{"id":"convert-targets/char-varying-bracket-max","sha256":"bfba693742b46b2867bda546d7c632259db2d2738de66cb780439a32ea84830e","source":"SELECT CONVERT(char varying([max]), 1);\n"}
+{"id":"convert-targets/block-comment-between-words","sha256":"c01ffbcfc32483f4916f2a24543e69801bd48bd71d1985a1f6446b31554a2eaa","source":"SELECT CONVERT(char /*c*/ varying(5), 1);\n"}
+{"id":"convert-targets/line-comment-between-words","sha256":"127bc11487752d5f9662d85ed0e92594c03ebc2c05e8898ba2388d8ed4a07815","source":"SELECT CONVERT(char --c\n varying(5), 1);\n"}
+{"id":"convert-targets/nested-comment-between-words","sha256":"5ebe7365d5de71af2c5889bb611d9896e6ce1224f5c4c2b6d9af7acfdc9e602e","source":"SELECT CONVERT(char /* a /* b */ c */ varying(5), 1);\n"}
+{"id":"convert-targets/comments-around-every-word","sha256":"63b587c7c5276d8295c3647d895572cb7c533ccca8cd7a81d10884f4e298a7fa","source":"SELECT CONVERT(/*a*/national/*b*/char/*c*/varying/*d*/(5), 1);\n"}
+{"id":"convert-targets/upper-case","sha256":"71a31aa4b1c233597d94e05ec35f940672889ff675238cf2df8368b0e4f2806a","source":"SELECT CONVERT(NATIONAL CHARACTER VARYING(5), 1);\n"}
+{"id":"convert-targets/style","sha256":"9d913e6d27ef830154517381dcb7613e0bafcf891adcb0c1a34d1706fba58f51","source":"SELECT CONVERT(char varying(5), 1, 0);\n"}
+{"id":"convert-targets/try-char-varying","sha256":"a01c48c89b7914e0132da399a7b51cbd25402fbe71cdbd313f2cd3b0281f57c5","source":"SELECT TRY_CONVERT(char varying(5), 1);\n"}
+{"id":"convert-targets/try-national-char-varying-bare","sha256":"0ad3aca6ec89c1fda7e77775898e94d6376b82676a1e1c840c250b55b39e62a1","source":"SELECT TRY_CONVERT(national char varying, 1);\n"}
+{"id":"convert-targets/cast-national-char-varying","sha256":"143703678f64df71e8f1b11b2912578c7c6fad2d6d4af2aac657ef2531b9e16d","source":"SELECT CAST(1 AS national char varying(5));\n"}
+{"id":"convert-targets/xml-content","sha256":"9df405773dd13d08945b890c1cd0a587b7c8a479904ce21bfe96ff00a742d20e","source":"SELECT CONVERT(xml(CONTENT dbo.s), N'<a/>');\n"}
+{"id":"convert-targets/xml-document","sha256":"5223e7c27de2ef3e4b1120aff9b63156c02ff3660d41b40942fe35c400ed37da","source":"SELECT CONVERT(xml(DOCUMENT dbo.s), N'<a/>');\n"}
+{"id":"convert-targets/xml-content-lower-case","sha256":"a1eeef04a1085d88f408b59c1e5de5c5419b74783a05d4e7b9f42f3c82f80393","source":"SELECT CONVERT(xml(content dbo.s), N'<a/>');\n"}
+{"id":"convert-targets/xml-content-bracketed","sha256":"27adbe408468c024ffea7ba4d7e50852384041774af1a1c4a3642832f1b10540","source":"SELECT CONVERT(xml(CONTENT [dbo].[s]), N'<a/>');\n"}
+{"id":"convert-targets/xml-content-double-quoted","sha256":"b1022e5202ac515e752d4486e6d5263f5e56ccdda1d75f350c498c70260022f4","source":"SELECT CONVERT(xml(CONTENT \"dbo\".\"s\"), N'<a/>');\n"}
+{"id":"convert-targets/xml-content-spaced-dot","sha256":"cfad5c9aa5b549556cf795bdc5751535e87b645d7507936f6027abc5613c6098","source":"SELECT CONVERT(xml(CONTENT dbo . s), N'<a/>');\n"}
+{"id":"convert-targets/xml-content-comments","sha256":"175d7d5afc91c144e38a870e9fc9f753e69d750d016c3efdf91665f5d2e36cd3","source":"SELECT CONVERT(xml(CONTENT /*c*/ dbo/*d*/./*e*/s), N'<a/>');\n"}
+{"id":"convert-targets/xml-content-bracketed-xml","sha256":"cb82bdcb941fa3972545f3e1593ad184634ba60a8955e13d0b800b3019fbfe4c","source":"SELECT CONVERT([xml](CONTENT dbo.s), N'<a/>');\n"}
+{"id":"convert-targets/xml-content-style","sha256":"5f37d9d0648721b2226dd77504d89debae39da908f45f4411d89c65c3654b72e","source":"SELECT CONVERT(xml(CONTENT dbo.s), N'<a/>', 1);\n"}
+{"id":"convert-targets/xml-try-content","sha256":"2e78d5d70b5bbbab2bbb15add47e4422572586a9dc134ae0ba1c1c419c5992fa","source":"SELECT TRY_CONVERT(xml(CONTENT dbo.s), N'<a/>');\n"}
+{"id":"convert-targets/xml-content-unqualified","sha256":"4e314028397183a0be6ed74bd63c11b8dcae001d9f2187b4ebf868b45c1073fb","source":"SELECT CONVERT(xml(CONTENT s), N'<a/>');\n"}
+{"id":"convert-targets/xml-declare-document","sha256":"1714de824dadbd25a8c4ef64b1ef56185883b19e4335fd83a1a17eff836a4d27","source":"DECLARE @x xml(DOCUMENT dbo.s);\n"}
+{"id":"convert-targets/national-char-max","sha256":"ac935113aca27d9549b1007ab2cbf2e69328792ca657fcdfb29f2a9cd6035e0d","source":"SELECT CONVERT(national char(max), 1);\n"}
+{"id":"convert-targets/char-varying-zero","sha256":"a7ca220eca02de000172deea2f951260b01efca0449c7f755dcbce623ca3e271","source":"SELECT CONVERT(char varying(0), 1);\n"}
+{"id":"convert-targets/char-varying-8001","sha256":"7aad7183caaa7989dae278ba89ce3e8a299db8c879952fc3d9b603c3bb149b40","source":"SELECT CONVERT(char varying(8001), 1);\n"}
+{"id":"convert-targets/national-char-8001","sha256":"b84a62b59ff16d0fe112e7b7b07e21c37205d3f6c2c4ea71418c496a8c240a35","source":"SELECT CONVERT(national char(8001), 1);\n"}
+{"id":"convert-targets/double-precision-other-function","sha256":"2a5f03ef99c733190802486e180e2d357cac94d4d7293d7bf2bfbf7d6a82cf5f","source":"SELECT ISNULL(double precision(5), 1);\n"}
+{"id":"convert-targets/national-text-other-function","sha256":"940be164e7c5fcecf9ef4df79d44604834c159a0140d69518ebf2e47beb267ea","source":"SELECT ISNULL(1, national text(5));\n"}
+{"id":"convert-targets/second-argument","sha256":"107584b18a90d2aab2cb1934e31c6f31ad81d75553dcfe87cb9019fc171ff45c","source":"SELECT CONVERT(int, char varying(5));\n"}
+{"id":"convert-targets/other-function","sha256":"a75387cdb657bfb7d70362a48d60806f31043ae6d88fb8b58263d56e761cabed","source":"SELECT ISNULL(char varying(5), 1);\n"}
+{"id":"convert-targets/schema-qualified-convert","sha256":"16aebbb9050f74d2bca1cd741ba9340f90a4759f8ca6694a9352b852c872d451","source":"SELECT dbo.CONVERT(char varying(5), 1);\n"}
+{"id":"convert-targets/national-varchar","sha256":"33503eacd43cdb400a5c74b9c4cf740dfe355ce0dbf323a068357c74289f8d63","source":"SELECT CONVERT(national varchar(5), 1);\n"}
+{"id":"convert-targets/national-nchar","sha256":"9a84d767a66bd983f33c3a5082989e58aa24568c66bebe9e978e99a3188a40c1","source":"SELECT CONVERT(national nchar(5), 1);\n"}
+{"id":"convert-targets/varchar-varying","sha256":"9e011ed77bf1b4099a6168296c2cc6f0e1c3b0820200b3f38e8c2c56d7b7933d","source":"SELECT CONVERT(varchar varying(5), 1);\n"}
+{"id":"convert-targets/national-char-varying-alias","sha256":"34d5fc5eb41c1095b32a192d4983009d1854245409a12bb984f8b5accdaaf91b","source":"SELECT CONVERT(national char varying x, 1);\n"}
+{"id":"convert-targets/bracketed-varying","sha256":"ef8cde9d346dc49c8028af6fc6df10f348645ec9e81af36aa8df27b6bbb43b51","source":"SELECT CONVERT(char [varying](5), 1);\n"}
+{"id":"convert-targets/dotted-words","sha256":"448da215621fb480f3539b9ef5e512b3202b7f832df023088dc122f08a27c443","source":"SELECT CONVERT(char.varying(5), 1);\n"}
+{"id":"convert-targets/parenthesized-target","sha256":"1ed4d56920f5ebb6d585f06c7a489158256b53fa9e49de959e97f0fb97550b3b","source":"SELECT CONVERT((char varying(5)), 1);\n"}
+{"id":"convert-targets/distinct-target","sha256":"d3f04ea4deba301ad0a017c9301c8819b0ab1b3b7a7ad2cba17f13ee5d85815e","source":"SELECT CONVERT(DISTINCT char varying(5), 1);\n"}
+{"id":"convert-targets/xml-content-three-part","sha256":"17f2c0576033d1c54f2aea7a955b553f0ee62e3bcef1810bfc6932d8093c3e97","source":"SELECT CONVERT(xml(CONTENT db.dbo.s), N'<a/>');\n"}
+{"id":"convert-targets/xml-content-four-part","sha256":"c4aed0562d1ba0fae2a1f1e8e7bc68375314830d846d84f17a707dbd017bedea","source":"SELECT CONVERT(xml(CONTENT srv.db.dbo.s), N'<a/>');\n"}
+{"id":"convert-targets/xml-content-empty-schema","sha256":"21cf8ca32cfa79221bd91dee859e5127b131327ecd1c7c4ffa35308d9815c9eb","source":"SELECT CONVERT(xml(CONTENT db..s), N'<a/>');\n"}
+{"id":"convert-targets/xml-cast-three-part","sha256":"0d18ae86bbdb3e4ff521500baabb86e016ad7f338dfb575addb32bbc235d53e7","source":"SELECT CAST(N'<a/>' AS xml(CONTENT db.dbo.s));\n"}
+{"id":"convert-targets/xml-declare-three-part","sha256":"809771cfda335b900a7a09e4ced695e0c09388c75a1bc412653830f7f4b6a88c","source":"DECLARE @x xml(CONTENT db.dbo.s);\n"}
+{"id":"convert-targets/xml-content-second-argument","sha256":"69f6a0e3b36a5556558b866b5be8512839c551dfc4f4e7b22ad253e7356175f4","source":"SELECT CONVERT(xml, xml(CONTENT dbo.s));\n"}
+{"id":"convert-targets/xml-content-other-function","sha256":"a09065f43a20f54c4ec0ea3ccc781842887479702f950e7cbdbb3400fc32d458","source":"SELECT ISNULL(xml(CONTENT dbo.s), 1);\n"}
+{"id":"convert-targets/xml-content-extra-argument","sha256":"e92023e1a75b00ca1761e8dd80550431d30dfa4c2d3ddba447fc54765bce4e70","source":"SELECT CONVERT(xml(CONTENT dbo.s, 1), N'<a/>');\n"}
+{"id":"convert-targets/xml-content-variable","sha256":"98de4a8c0d4d4aa5a8fc0f75fbb6458cdc7240ccc4fed3d359442f3315dcadff","source":"SELECT CONVERT(xml(CONTENT @s), N'<a/>');\n"}
+{"id":"convert-targets/xml-content-int-target","sha256":"aabff12e62c32295becde8a6646e665f984523cb64cb8d189d93ea7ecb675375","source":"SELECT CONVERT(int(CONTENT dbo.s), 1);\n"}
+{"id":"convert-targets/xml-content-varchar-target","sha256":"eca2e3ecfe2afab606ee7c7727d8e19e730a67980552caa8ef667dc28900c121","source":"SELECT CONVERT(varchar(CONTENT dbo.s), 1);\n"}
+{"id":"convert-targets/xml-content-function","sha256":"588fae2c6e575e891792218b59b71d3802ced3a34b8a68d0465c1884e401fa27","source":"SELECT f(CONTENT dbo.s);\n"}
