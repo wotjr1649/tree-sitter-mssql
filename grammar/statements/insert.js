@@ -13,7 +13,7 @@ export default {
       optional($.top_clause),
       optional($.keyword_into),
       choice(write_target($, { allowBareHint: false }), $.insert_rowset),
-      optional(alias($._column_list, $.list)),
+      optional(alias($._insert_column_list, $.list)),
       optional($.output_clause),
       $._insert_source,
     ),

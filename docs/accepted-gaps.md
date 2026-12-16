@@ -2,7 +2,7 @@
 
 ## Current oracle status
 
-The replay covers 11,516 sources and 23,032 session/case pairs. All 16,348
+The replay covers 11,574 sources and 23,148 session/case pairs. All 16,426
 engine-accepted pairs pass tree-check. The [rejected-clean ledger](../oracle/data/rejected-clean.json)
 contains 449 pairs (192 ON, 257 OFF): context 115, environment 294, version 36 and runner 4.
 There are zero entries classified as `gap`. The #87 history records one incremental difference.
@@ -51,11 +51,14 @@ LocalDB against a temporary table; ScriptDOM is the 170 parser.
   (`CONVERT(char varying(5), 1)`, `CONVERT(national char varying(5), 1)`) or as
   `CONVERT(national char varying, 1)`. The same types parse in declarations and `CAST`. They run,
   and ScriptDOM accepts them.
-- A column name with an empty qualifier. `INSERT #t (.id) VALUES (1)` runs and inserts the row.
-  `UPDATE #t SET .id = 1` and `SELECT .p.id FROM #t AS p` fail with Msg 4104 (the multi-part
+- A column name with an empty qualifier outside an INSERT column list (`INSERT #t (.id)` parses; see
+  below). `UPDATE #t SET .id = 1` and `SELECT .p.id FROM #t AS p` fail with Msg 4104 (the multi-part
   identifier could not be bound) and ScriptDOM accepts them. `SELECT .id`, `SELECT ALL.id`,
   `SELECT DISTINCT.id`, `WHERE .id = 1`, `GROUP BY .id` and `ORDER BY .id` fail with Msg 4104,
-  and ScriptDOM rejects them (46016).
+  and ScriptDOM rejects them (46016). The column list of `OUTPUT … INTO s (.id)` takes the same dotted names
+  and `INSERT t () VALUES (1)` takes an empty list (LocalDB 17.0.1000.7, levels 100–170, both sessions);
+  both parse to an error tree, as do the plain column lists of `MERGE … INSERT`, table aliases and CTEs, which
+  SQL Server rejects with Msg 10739, 102 and 321.
 - A property or method on a literal: `SELECT NULL.id`, `SELECT 1 .id`, `SELECT 'a'.id`,
   `SELECT NULL.ToString()`. They fail with Msg 258 (cannot call methods on the type), and
   ScriptDOM accepts them.
@@ -145,13 +148,13 @@ The probes record them with their rejected neighbours.
 | A CLR property or method after `CASE`, a window call, an ODBC `{fn …}` escape, `TRIM`, `JSON_OBJECT`, `JSON_ARRAY` or `AI_GENERATE_EMBEDDINGS`: `CASE … END.STX`, `FIRST_VALUE(g) OVER (ORDER BY i).STAsText()`, `{fn UCASE('a')}.STX` | error tree | parses as `property_access` or `method_call` on the receiver node; `(@g).STX` keeps its `field` tree. `gap-scalar-shape` rejects a member named by a variable or an undelimited `$` name on these receivers (`CASE … END.@p`, `JSON_OBJECT().$node_id`; Msg 102). The `TRIM` and JSON receivers fail at execution with Msg 258, which PARSEONLY does not check | `clr-member-receivers/*` |
 | `FILESTREAM_ON fg` after a table-level `UNIQUE` or `PRIMARY KEY` constraint, with or without `ON filegroup`, and after a column key in `ALTER TABLE … ADD`: `UNIQUE (x) ON [PRIMARY] FILESTREAM_ON fg`, `ADD x int PRIMARY KEY FILESTREAM_ON fg`; also in table variables and table types | error tree | parses; the keyword and the filegroup are two `identifier` children of the `constraint`, as after an inline `INDEX`. `ALTER TABLE t ADD x varbinary(max) FILESTREAM_ON fg` and `FILESTREAM_ON ps (x)` stay errors (Msg 102) | `key-constraint-filestream/*` |
 | A column key constraint followed by `FILESTREAM_ON` and no filegroup, such as `CREATE TABLE t (x int UNIQUE FILESTREAM_ON, y int)` (Msg 102) | clean (a bare column flag) | error tree | `key-constraint-filestream/create-column-unique-trailing-comma` |
+| A dotted name with empty parts in an INSERT column list: `INSERT t (.id)`, `(t.id)`, `(dbo.t.id)`, `(..id)`, `(db.dbo.t.id)`, `(.[id])`, `([a b].[c d])`, with any number of parts | error tree over the dot | parses; the `column` holds one `identifier` per part, as before for a plain name. `insert-column-name` rejects a variable or an undelimited `$` name after a dot (`t.@p`, `t.$node_id`; Msg 102); a name without a dot (`INSERT t ($node_id)`) and bracketed names stay valid. `MERGE … INSERT (.id)` stays an error (Msg 10739) | `insert-column-qualifier/*` |
 
 ### Remaining after the 2.8.0 review
 
 SQL Server accepts these and the grammar gives an error tree. Each has an issue with the engine,
 execution and ScriptDOM evidence:
 
-- [#94](https://github.com/wotjr1649/tree-sitter-mssql/issues/94): `INSERT #t (.id) VALUES (1)`.
 - [#95](https://github.com/wotjr1649/tree-sitter-mssql/issues/95): multi-word types in `CONVERT` and `TRY_CONVERT`.
 - [#97](https://github.com/wotjr1649/tree-sitter-mssql/issues/97): `ALTER COLUMN x varbinary(max) FILESTREAM NOT NULL`.
 - [#99](https://github.com/wotjr1649/tree-sitter-mssql/issues/99): `RETURNING json(5)`, `PARSE(… AS int(5))` and `PARSE(… USING "en-US")` under QUOTED_IDENTIFIER ON.

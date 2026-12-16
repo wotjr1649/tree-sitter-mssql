@@ -393,3 +393,25 @@ INSERT INTO t (nolock, id) VALUES (1, 2);
         (list
           (literal)
           (literal))))))
+
+================================================================================
+insert-column-qualifier/dotted-columns — LocalDB 17.0.1000.7 levels 100-170: accepted
+================================================================================
+
+INSERT t (.id) VALUES (1);
+INSERT t (t.id, dbo.t.id, ..id, a, .[b]) VALUES (1, 2, 3, 4, 5);
+INSERT INTO t (db.dbo.t.id, [t].[id]) SELECT 1, 2;
+
+---
+
+(program (batch (statement (insert (keyword_insert) (object_reference name: (identifier)) (list (column (identifier))) (keyword_values) (list (literal)))) (statement (insert (keyword_insert) (object_reference name: (identifier)) (list (column (identifier) (identifier)) (column (identifier) (identifier) (identifier)) (column (identifier)) (column (identifier)) (column (identifier))) (keyword_values) (list (literal) (literal) (literal) (literal) (literal)))) (statement (insert (keyword_insert) (keyword_into) (object_reference name: (identifier)) (list (column (identifier) (identifier) (identifier) (identifier)) (column (identifier) (identifier))) (query_specification (select (keyword_select) (select_expression (term value: (literal)) (term value: (literal)))))))))
+
+================================================================================
+insert-column-qualifier/merge-empty-qualifier — LocalDB 17.0.1000.7 levels 100-170: rejected 10739
+================================================================================
+
+MERGE t USING s ON 1 = 1 WHEN NOT MATCHED THEN INSERT (.id) VALUES (1);
+
+---
+
+(program (batch (statement (merge (keyword_merge) (object_reference name: (identifier)) (keyword_using) (object_reference name: (identifier)) (keyword_on) predicate: (binary_expression left: (literal) right: (literal)) (merge_when_clause (keyword_when) (keyword_not) (keyword_matched) (keyword_then) (keyword_insert) (list (ERROR) (column (identifier))) (keyword_values) (list (literal)))))))
