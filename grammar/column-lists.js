@@ -10,6 +10,7 @@ function index_spec($, { columns, optionalColumns } = {}) {
     ...(columns ? [optionalColumns ? optional($.ordered_columns) : $.ordered_columns] : []),
     optional($._constraint_index_options),
     optional($.on_filegroup),
+    optional($._index_filestream),
   ];
 }
 

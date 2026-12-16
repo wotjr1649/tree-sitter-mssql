@@ -2,7 +2,7 @@
 
 ## Current oracle status
 
-The replay covers 11,477 sources and 22,954 session/case pairs. All 16,294
+The replay covers 11,516 sources and 23,032 session/case pairs. All 16,348
 engine-accepted pairs pass tree-check. The [rejected-clean ledger](../oracle/data/rejected-clean.json)
 contains 449 pairs (192 ON, 257 OFF): context 115, environment 294, version 36 and runner 4.
 There are zero entries classified as `gap`. The #87 history records one incremental difference.
@@ -92,8 +92,7 @@ Tree-check also stops rejecting four forms SQL Server accepts:
 - a bracketed `[json](n)` return type in the JSON aggregates;
 - `JSON_VALUE(json, path ORDER BY … RETURNING type)`;
 - `JSON_ARRAYAGG(x ORDER BY y RETURNING json) OVER (…)`;
-- `FILESTREAM_ON` after a column `UNIQUE` or `PRIMARY KEY` constraint. After a table-level `UNIQUE`
-  constraint or in `ALTER TABLE … ADD`, the same placement still parses to an error tree.
+- `FILESTREAM_ON` after a column `UNIQUE` or `PRIMARY KEY` constraint.
 
 `JSON_ARRAYAGG` with `NULL ON NULL`, `RETURNING` and `OVER` stays rejected (Msg 156), as do the same
 `JSON_VALUE` and `JSON_ARRAYAGG … OVER` forms without `RETURNING` (Msg 102 and 156).
@@ -144,6 +143,8 @@ The probes record them with their rejected neighbours.
 | Form | Before | Now | Probes |
 | --- | --- | --- | --- |
 | A CLR property or method after `CASE`, a window call, an ODBC `{fn …}` escape, `TRIM`, `JSON_OBJECT`, `JSON_ARRAY` or `AI_GENERATE_EMBEDDINGS`: `CASE … END.STX`, `FIRST_VALUE(g) OVER (ORDER BY i).STAsText()`, `{fn UCASE('a')}.STX` | error tree | parses as `property_access` or `method_call` on the receiver node; `(@g).STX` keeps its `field` tree. `gap-scalar-shape` rejects a member named by a variable or an undelimited `$` name on these receivers (`CASE … END.@p`, `JSON_OBJECT().$node_id`; Msg 102). The `TRIM` and JSON receivers fail at execution with Msg 258, which PARSEONLY does not check | `clr-member-receivers/*` |
+| `FILESTREAM_ON fg` after a table-level `UNIQUE` or `PRIMARY KEY` constraint, with or without `ON filegroup`, and after a column key in `ALTER TABLE … ADD`: `UNIQUE (x) ON [PRIMARY] FILESTREAM_ON fg`, `ADD x int PRIMARY KEY FILESTREAM_ON fg`; also in table variables and table types | error tree | parses; the keyword and the filegroup are two `identifier` children of the `constraint`, as after an inline `INDEX`. `ALTER TABLE t ADD x varbinary(max) FILESTREAM_ON fg` and `FILESTREAM_ON ps (x)` stay errors (Msg 102) | `key-constraint-filestream/*` |
+| A column key constraint followed by `FILESTREAM_ON` and no filegroup, such as `CREATE TABLE t (x int UNIQUE FILESTREAM_ON, y int)` (Msg 102) | clean (a bare column flag) | error tree | `key-constraint-filestream/create-column-unique-trailing-comma` |
 
 ### Remaining after the 2.8.0 review
 
@@ -153,7 +154,6 @@ execution and ScriptDOM evidence:
 - [#94](https://github.com/wotjr1649/tree-sitter-mssql/issues/94): `INSERT #t (.id) VALUES (1)`.
 - [#95](https://github.com/wotjr1649/tree-sitter-mssql/issues/95): multi-word types in `CONVERT` and `TRY_CONVERT`.
 - [#97](https://github.com/wotjr1649/tree-sitter-mssql/issues/97): `ALTER COLUMN x varbinary(max) FILESTREAM NOT NULL`.
-- [#98](https://github.com/wotjr1649/tree-sitter-mssql/issues/98): `FILESTREAM_ON` on table-level keys and in `ALTER TABLE … ADD`.
 - [#99](https://github.com/wotjr1649/tree-sitter-mssql/issues/99): `RETURNING json(5)`, `PARSE(… AS int(5))` and `PARSE(… USING "en-US")` under QUOTED_IDENTIFIER ON.
 
 One `SPARSE` on a type with a number argument in a table type (`CREATE TYPE … AS TABLE (c varchar(40)
