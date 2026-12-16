@@ -1,0 +1,86 @@
+{"id":"type-arguments/declare-int","sha256":"800cce0fadbad678568a21e59cd575f2b2cc26c680048a1d58c0ff2cdf047d7f","source":"DECLARE @v int(5);\n"}
+{"id":"type-arguments/declare-int-max","sha256":"ba570baa09f236c94dd480550a81ea6d33030d52983ff24df8974950b181e99f","source":"DECLARE @v int(max);\n"}
+{"id":"type-arguments/declare-bit","sha256":"c4a8f8690c90917ee2fdb6f13245bba5f1b658c208658f885b166e70e2ad96da","source":"DECLARE @v bit(5);\n"}
+{"id":"type-arguments/declare-date","sha256":"4d396e95a9a99891f7a6e09ee17f6d92fbf92626ec485124595ed94ef9eda703","source":"DECLARE @v date(5);\n"}
+{"id":"type-arguments/declare-text","sha256":"cc6a6ad2362c2e19973635e04b2a44d38573f44789403eb1823b2b276ab845d7","source":"DECLARE @v text(5);\n"}
+{"id":"type-arguments/declare-money","sha256":"e002c89bda73d36214b07fac2204eeb703c2f22ee82ce758f0ac3492c94a7423","source":"DECLARE @v money(5);\n"}
+{"id":"type-arguments/declare-uniqueidentifier","sha256":"f1bf2c90e57dd814d2ecb7f74fb85dd3296d89b00b31336da55a801181f891d0","source":"DECLARE @v uniqueidentifier(5);\n"}
+{"id":"type-arguments/declare-geography-max","sha256":"a03b32914bab998f8cb4d5a6e620000703e4bd32c5ea332b80be873993e0cb28","source":"DECLARE @v geography(max);\n"}
+{"id":"type-arguments/declare-json-1","sha256":"746ff9fbcac678e83b5be1144b1e202be9a616aa849773b9c95b390c50b514b4","source":"DECLARE @v json(1);\n"}
+{"id":"type-arguments/declare-json-8000","sha256":"2631be870450c50cad88e44c11fb27d87e7008504ebd36e854164c784584cb1f","source":"DECLARE @v json(8000);\n"}
+{"id":"type-arguments/declare-json-max","sha256":"01d0a7bf81793437cea1dfa0a4e0109359f3a53b7d7f7ea36388907f2fabaa1f","source":"DECLARE @v json(max);\n"}
+{"id":"type-arguments/declare-real-1","sha256":"76dc521657f486ac18f1857f4a53f0c1f59bc7eef1b0ef0b1cf12a239f07400e","source":"DECLARE @v real(1);\n"}
+{"id":"type-arguments/declare-real-53","sha256":"226478c572f4082c57810f78cf95bc43253498c934038190431c6486f171a327","source":"DECLARE @v real(53);\n"}
+{"id":"type-arguments/declare-real-max","sha256":"b29f577bff2c861c6bb55d863a413c177ba92a45d88e0b55f9db8e9e759f2ce3","source":"DECLARE @v real(max);\n"}
+{"id":"type-arguments/declare-double-precision","sha256":"29bfb006255d618b20c10a3d92011b15f642c5fb07de62a938bf5876a9f13cd3","source":"DECLARE @v double precision(5);\n"}
+{"id":"type-arguments/declare-national-text","sha256":"5c41aa723d55b7410aec366be1b1c05b289e62a86e5b9ca7b260f5e263825e01","source":"DECLARE @v national text(5);\n"}
+{"id":"type-arguments/declare-int-two","sha256":"b89c221607730bab8bad32e0d40dea258e024724d82557bff58428ead5e54599","source":"DECLARE @v int(2, 1);\n"}
+{"id":"type-arguments/declare-json-two-38","sha256":"2cc7ca0d08d12e03f06fd2e691f728730341aeb5537d2f37988ae8d90db83791","source":"DECLARE @v json(38, 2);\n"}
+{"id":"type-arguments/declare-comment-before-arguments","sha256":"7fb512f2ad31dc5dfd7e9db4c2b28556d66e28512b840d21cd70fdcb4b0f29cd","source":"DECLARE @v int /*c*/ (5);\n"}
+{"id":"type-arguments/declare-newline-before-arguments","sha256":"deec5d9cf1933507e0d748f3f53e6805d1280d2960e2e6f041f8dd4566042365","source":"DECLARE @v real\n(5);\n"}
+{"id":"type-arguments/cast-int","sha256":"a79fd7864640af8d3ec55ebe2c2c771ab79051a54c6b2aa78065302b64e26802","source":"SELECT CAST(1 AS int(5));\n"}
+{"id":"type-arguments/cast-real","sha256":"085fe0a74e6d9660b727bff2ea0bb9ea8fa4ea5997c1e8dc49e248d58aef487e","source":"SELECT CAST(NULL AS real(53));\n"}
+{"id":"type-arguments/try-cast-int","sha256":"b3247df7dbaed6b38b1b6f2aa2139abb05d3c2bae5dfd1a921b0632f507501ec","source":"SELECT TRY_CAST(1 AS int(5));\n"}
+{"id":"type-arguments/parse-int","sha256":"dcd434d73dc24604c43f994a5ef9a68ea53e0b7b252f27ae5b10e4bfdd79bba8","source":"SELECT PARSE('1' AS int(5));\n"}
+{"id":"type-arguments/parse-unicode-int","sha256":"096075ede9d793373c0cce0c86349656b1e2df8a1f8f765d6de63265aa8a59bf","source":"SELECT PARSE(N'1' AS int(5));\n"}
+{"id":"type-arguments/convert-int","sha256":"1e3a41e389b45b8d5e63fb6e7d00595c301e90ca8af860b1cb9b7332ccd66ed7","source":"SELECT CONVERT(int(5), 1);\n"}
+{"id":"type-arguments/column-int","sha256":"b12df1a4818479c18f840bc04fd17bf6c359bb8cf8b54055b610f2db650c65cd","source":"CREATE TABLE t (c int(5));\n"}
+{"id":"type-arguments/column-real","sha256":"a59382fbf19734a43069599062af2b2b05fce06f4ac9f30f6476cf2fe6e6cb2d","source":"CREATE TABLE t (c real(53));\n"}
+{"id":"type-arguments/column-json","sha256":"9e3296caabc1b3640ad38338f24c3dcfbe2534662ee79e806e7d237e69dac604","source":"CREATE TABLE t (c json(8000));\n"}
+{"id":"type-arguments/column-int-two-8000","sha256":"84ae8e5e98e907d88384f7acd8db8481d0261871fd79f15a59d8cacc42f10902","source":"CREATE TABLE t (c int(8000, 2));\n"}
+{"id":"type-arguments/alter-column-int","sha256":"3081269f5a38d491102741372cef498ce1b6e86670f537c619ce4942c9edf05e","source":"ALTER TABLE t ALTER COLUMN c int(5);\n"}
+{"id":"type-arguments/table-variable-int","sha256":"97d4433e7c7ab86f08e3d6c64bd95718f542962189b3f06f33995b139895de51","source":"DECLARE @t TABLE (c int(5));\n"}
+{"id":"type-arguments/procedure-parameter-int","sha256":"bf5851732f5fb0c741181ffe9eac04bdce239008073233b7b71a80607ff03688","source":"CREATE PROCEDURE p @a int(5) AS SELECT 1;\n"}
+{"id":"type-arguments/function-returns-int","sha256":"77ff29118e573376298da6a029e7e09554bf8a27f67ed019205dfe3e5f379abe","source":"CREATE FUNCTION f() RETURNS int(5) AS BEGIN RETURN 1 END;\n"}
+{"id":"type-arguments/create-type-int","sha256":"75d8820357d03d0a7726378f373b85cd7b2fce4d798ca67835c8e873e32699a0","source":"CREATE TYPE t FROM int(5);\n"}
+{"id":"type-arguments/sequence-int","sha256":"a6b07fe7b0aa3f7978ce549053acb76a735ed223d6a2de69c22b19abd50def16","source":"CREATE SEQUENCE s AS int(5);\n"}
+{"id":"type-arguments/returning-array-json","sha256":"9c667ede94bbef1c88a746f5d39aa2d44438bff38cb530aa1d4c2a50c11118a8","source":"SELECT JSON_ARRAY(1 RETURNING json(5));\n"}
+{"id":"type-arguments/returning-object-json","sha256":"b4475cb875e61e953270f9c83e8d1a01c09b0522895766e567daa016d4ff48ed","source":"SELECT JSON_OBJECT('k':1 RETURNING json(5));\n"}
+{"id":"type-arguments/returning-arrayagg-json","sha256":"5e6b0c7c61ae964f92eaf65fb1f14ac2994d933e57ef8741199f7dae30d8ead0","source":"SELECT JSON_ARRAYAGG(1 RETURNING json(5));\n"}
+{"id":"type-arguments/returning-array-json-max","sha256":"37ae6a38b20e54556cfce9acaad070f167111ef6ed08124160024b17a0c3c01f","source":"SELECT JSON_ARRAY(1 RETURNING json(max));\n"}
+{"id":"type-arguments/returning-value-int","sha256":"4b6a06a31f69005d3df7d9a946790e52d271d6d1c31394aa42988171474802a3","source":"SELECT JSON_VALUE('1', '$' RETURNING int(5));\n"}
+{"id":"type-arguments/bracket-max","sha256":"fb58fafcc77f2056db27e0e611c143982c6e7f61339834e06f70c36ba77bbf17","source":"DECLARE @v [varchar]([max]);\n"}
+{"id":"type-arguments/bracket-max-trailing-space","sha256":"fd7d331db62f11b580918ce8ef8da852ee3e0381691dbeaf72947caafd1548c6","source":"DECLARE @v [varchar]([max ]);\n"}
+{"id":"type-arguments/bracket-max-upper","sha256":"c5aacc05a0afca34750853dcf6b62240ed952862dcbb108406c2af4243c7028a","source":"DECLARE @v [varchar]([MAX]);\n"}
+{"id":"type-arguments/bracket-max-keyword-type","sha256":"46a84c258a0de1a0b79793ca8f80b576b41b9f31e0d988b964f5e9a5f8e75ea6","source":"DECLARE @v varchar([max]);\n"}
+{"id":"type-arguments/bracket-max-int","sha256":"88f78ab57799961a224f4e5e39b4fc572d76a5bcf1f936171093ab5b41d0a602","source":"DECLARE @v int([max]);\n"}
+{"id":"type-arguments/bracket-max-column","sha256":"6782c4167ebfc7e71b5017eeb0a6a8ca86f1bdb10e0c592431ea4901814f2133","source":"CREATE TABLE t (c [nvarchar]([max]));\n"}
+{"id":"type-arguments/bracket-max-cast","sha256":"f0afee689af0fb45883f862f5941854a268f85ee5322206980b273edad790327","source":"SELECT CAST('a' AS [varchar]([max]));\n"}
+{"id":"type-arguments/bracket-max-filestream","sha256":"4c5f5d151e3fcaaa7cbb8892262f373dca9ef82eb291be97a6cb3ab8a956043a","source":"CREATE TABLE t (c varbinary([max]) FILESTREAM);\n"}
+{"id":"type-arguments/quoted-max","sha256":"745c9e83ed1d96587f6bc78199275dbf65670f3ab0c8c8ba3fd359b1ae44167c","source":"DECLARE @v [varchar](\"max\");\n"}
+{"id":"type-arguments/quoted-max-trailing-space","sha256":"dc27308efa77aa5051139af1cd0676483ee01f5712e4d326a4c48b6975f66775","source":"DECLARE @v [varchar](\"max \");\n"}
+{"id":"type-arguments/quoted-max-keyword-type","sha256":"f6a6b86399aeb736fd019a038f2e4a73dbd8d5f8493b60e5d357ceb6ac2acd84","source":"DECLARE @v varchar(\"max\");\n"}
+{"id":"type-arguments/comment-before-max","sha256":"be9d5e50c8334af624ef69cf2e97aaccef87688d5675b6b95fe5a3dc836f84be","source":"DECLARE @v varchar(/*c*/max);\n"}
+{"id":"type-arguments/convert-xml-number","sha256":"770950836551a0c43393e3ab25d59c0d84559a7221f5114578897778fafa7ac5","source":"SELECT CONVERT(xml(5), N'<a/>');\n"}
+{"id":"type-arguments/convert-xml-max","sha256":"9ea1fb3bdf9e086142032a901b087e0bfa98b715f37cdf94d64163852b22a02f","source":"SELECT CONVERT(xml(max), N'<a/>');\n"}
+{"id":"type-arguments/declare-json-zero","sha256":"6f78f809fe302a83b1fe17c89df38045f37f84393f9527d4ce6d038883c7c3cc","source":"DECLARE @v json(0);\n"}
+{"id":"type-arguments/declare-json-8001","sha256":"872d21719fd8cd6eada46be78fe3e3f17b5ec85bb8869323ec35aa6cb7969215","source":"DECLARE @v json(8001);\n"}
+{"id":"type-arguments/declare-json-scale-above-precision","sha256":"d442c43b73b863c2287e9527ffcba37ac6be1c72518ca8ebcb34b87d88a9b51a","source":"DECLARE @v json(1, 2);\n"}
+{"id":"type-arguments/declare-real-zero","sha256":"bf9bb2b1df9e527dbcdfe23922144c8cde0e95b220ff31a31a898ce653ff5627","source":"DECLARE @v real(0);\n"}
+{"id":"type-arguments/declare-int-zero","sha256":"c47874dad54e496f620456f5c6a5c9d8c7f7abd31cccf1839163013d40a56fa9","source":"DECLARE @v int(0);\n"}
+{"id":"type-arguments/declare-int-8001","sha256":"95096a6b8ce9e34849c3aabe8f843f22a3f5318bd8bb161fc6b61f1debe31b36","source":"DECLARE @v int(8001);\n"}
+{"id":"type-arguments/declare-int-precision-39","sha256":"d0ef414b65102a636c1c5af4658e15003d5f72c8a08b32f38a43135549990524","source":"DECLARE @v int(39, 2);\n"}
+{"id":"type-arguments/column-int-8001-two","sha256":"3fb0c64b5b7759f49b63f7f90b1ac6ab851c270d11ac21f925786939570d17d3","source":"CREATE TABLE t (c int(8001, 2));\n"}
+{"id":"type-arguments/column-int-scale-above-precision","sha256":"f290e75c0c3b33689217555e4ab53a7c4596c80a53d1085f1ea49c9458a71020","source":"CREATE TABLE t (c int(2, 5));\n"}
+{"id":"type-arguments/declare-int-max-second","sha256":"927862c063ff120d5904da4d9ea7fd6584f8bd6e6806c7ef3c3babde65c55765","source":"DECLARE @v int(5, max);\n"}
+{"id":"type-arguments/declare-int-max-first","sha256":"4d7c3eeddf17788f9f9244bbf299caa6bd5966e6616ca76ccc40610502cad98e","source":"DECLARE @v int(max, 5);\n"}
+{"id":"type-arguments/declare-int-three","sha256":"e9926f3531ba58adab482c382209b04af7debc0dde0be2411b5859086daf633d","source":"DECLARE @v int(5, 2, 1);\n"}
+{"id":"type-arguments/declare-int-empty","sha256":"ae3b7b8183baf88a4607e687c0fc4b38ab8d541a79e820851682dbf40ae26c97","source":"DECLARE @v int();\n"}
+{"id":"type-arguments/declare-int-decimal","sha256":"a814d21397394c5115c2d970b1ef0fabf2ecf45d3222d5aa7d87e576fcdb5807","source":"DECLARE @v int(1.0);\n"}
+{"id":"type-arguments/column-int-decimal","sha256":"735b1155874d5a5dd0c5ee168edd2dc1f64ffe5a66c1b1f19851eb85041bfcd0","source":"CREATE TABLE t (c int(1.0));\n"}
+{"id":"type-arguments/declare-int-negative","sha256":"df59b90a6fdfa818c7dafb350ff0f63683975a4dea1e202dfef43e18819f8f1b","source":"DECLARE @v int(-1);\n"}
+{"id":"type-arguments/declare-int-12-digits","sha256":"625ca12e71f8515e2e76683a615be9b5cfb9eef67fafe8b6c2f70b218fe25b1d","source":"DECLARE @v int(100000000000);\n"}
+{"id":"type-arguments/declare-int-variable","sha256":"cd945267bdb0a42a85dbffbcd77f9ac81826e86d262d911f753a5b0966c60e8e","source":"DECLARE @v int(@x);\n"}
+{"id":"type-arguments/declare-int-name","sha256":"968673e37122081689cb4f01d90e4976c29c27952c617e291dd622a3cb3f4d02","source":"DECLARE @v int(a);\n"}
+{"id":"type-arguments/returning-array-json-zero","sha256":"1f902eb776ef43028dda4c1de23aa76e23fdaf996218bc8e441d5688a296de43","source":"SELECT JSON_ARRAY(1 RETURNING json(0));\n"}
+{"id":"type-arguments/bracket-max-fixed","sha256":"7aab5b432c412d5f24b4787e9059bfdf51b486fc3bb030da73924b79b3bc104b","source":"DECLARE @v char([max]);\n"}
+{"id":"type-arguments/quoted-max-decimal","sha256":"ac1d8ac93c556e081165144f10f09fd0083f33b699feb40f5d8bc962c83d451c","source":"DECLARE @v decimal(\"max\");\n"}
+{"id":"type-arguments/bracket-name-size","sha256":"fb245d7cacec801c09201d389ba1190354ebc8bb1cd808d6153acaa1c82c1e93","source":"DECLARE @v varchar([foo]);\n"}
+{"id":"type-arguments/quoted-name-size","sha256":"e201bcabd07a87f98814d751cda93e6dd2afa75a6586cec64de1e6599c2e8a4c","source":"DECLARE @v varchar(\"foo\");\n"}
+{"id":"type-arguments/bracket-max-leading-space","sha256":"97af09a18a2eb5fb5f7fed8d693f83ee56352554fb1d9d7ef6f38cc79c7b79b0","source":"DECLARE @v [varchar]([ max]);\n"}
+{"id":"type-arguments/bracket-max-second","sha256":"1d29c8c543eee867916f307fa7026df484ad51fa2b3cfc5009998aab853db1d4","source":"DECLARE @v decimal(10, [max]);\n"}
+{"id":"type-arguments/declare-int-then-parenthesized-select","sha256":"db42d65c596356c5922047c4edbde2e723b07b40e5c48dcc55fa27ef7f1ac188","source":"DECLARE @x int\n(SELECT 1)\n"}
+{"id":"type-arguments/convert-xml-scale-above-precision","sha256":"5fa2801fe59623f78813c6eacf2e3811946ec53f781afba7469a83333f5c31e9","source":"SELECT CONVERT(xml(2, 5), N'<a/>');\n"}
+{"id":"type-arguments/convert-xml-precision-39","sha256":"92b6ae90ef0caac2b0fc37c02562606e8d5046382e5e646a20f56199293c23a9","source":"SELECT CONVERT(xml(39, 2), N'<a/>');\n"}
+{"id":"type-arguments/convert-xml-max-second","sha256":"b3d504728ad733b9495ceb89841d9532cf499fec3df974743e3a36f248961cf1","source":"SELECT CONVERT(xml(5, max), N'<a/>');\n"}
+{"id":"type-arguments/convert-xml-empty","sha256":"03fc45026c4294d5eb56e036fd59658925a7a4ad0d162dc1b5d293b5406b797a","source":"SELECT CONVERT(xml(), N'<a/>');\n"}

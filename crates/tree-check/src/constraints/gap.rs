@@ -641,8 +641,11 @@ fn filestream_column(node: Node, column: Node, context: &Context, source: &[u8])
         .into_iter()
         .any(|n| n.kind() == "identifier" && upper_text(n, source) == "SPARSE");
     let max = |ty: Node| {
-        ty.child_by_field_name("size")
-            .is_some_and(|s| s.kind() == "keyword_max")
+        ty.child_by_field_name("size").is_some_and(|s| {
+            s.kind() == "keyword_max"
+                || s.kind() == "identifier"
+                    && undelimited(&upper_text(s, source)).trim_end_matches(' ') == "MAX"
+        })
     };
     let typed = column
         .child_by_field_name("type")

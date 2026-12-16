@@ -185,6 +185,7 @@ export default grammar({
     $._workload_group_using,
     $._xml_path_length,
     $._xml_type,
+    $._type,
   ],
 
   word: ($) => $._identifier,
